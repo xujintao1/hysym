@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品类日数据批量插入工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { color: #333; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 14px; }
+        .config { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .config label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; }
+        .config input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .log-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .log-info { color: #4ec9b0; }
+        .log-success { color: #6a9955; font-weight: bold; }
+        .log-error { color: #f48771; font-weight: bold; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number { font-size: 32px; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 品类日数据批量插入工具</h1>
+        <p class="subtitle">一键批量创建品类日活动数据，包含童装、男装、女装、美妆等15+个分类</p>
+
+        <div class="config">
+            <label>🔗 API地址</label>
+            <input type="text" id="apiUrl" value="http://localhost:8080" placeholder="输入后端API地址">
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="categoryCount">15</div>
+                <div class="stat-label">品类总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successCount">0</div>
+                <div class="stat-label">成功插入</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="failCount">0</div>
+                <div class="stat-label">插入失败</div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-primary" onclick="insertAllData()">🚀 开始批量插入</button>
+            <button class="btn-success" onclick="testConnection()">🔍 测试连接</button>
+            <button class="btn-danger" onclick="clearLog()">🗑️ 清空日志</button>
+        </div>
+
+        <div class="log-area" id="logArea"></div>
+    </div>
+
+    <script>
+const categoryData = [
+    { activityName: '童装日-儿童新品', categoryId: 101, categoryName: '童装', bannerImage: '/uploads/category-day/children-banner.jpg', description: '童装新品上市，舒适面料呵护宝贝成长', products: [
+        { name: '巴拉巴拉儿童卫衣', image: '/uploads/products/balabala-hoodie.jpg', originalPrice: 199, promotionPrice: 149, stock: 300 },
+        { name: '安奈儿童装套装', image: '/uploads/products/annil-set.jpg', originalPrice: 299, promotionPrice: 219, stock: 250 },
+        { name: '小猪班纳儿童羽绒服', image: '/uploads/products/pepco-down.jpg', originalPrice: 399, promotionPrice: 299, stock: 200 },
+        { name: '迪士尼儿童T恤', image: '/uploads/products/disney-tshirt.jpg', originalPrice: 89, promotionPrice: 59, stock: 400 },
+        { name: '马克珍妮童装外套', image: '/uploads/products/marchen-jacket.jpg', originalPrice: 259, promotionPrice: 189, stock: 180 }
+    ]},
+    { activityName: '男装日-型男专场', categoryId: 102, categoryName: '男装', bannerImage: '/uploads/category-day/men-banner.jpg', description: '精选男装，打造都市型男风范', products: [
+        { name: '海澜之家商务衬衫', image: '/uploads/products/heilan-shirt.jpg', originalPrice: 399, promotionPrice: 279, stock: 200 },
+        { name: 'GXG男士夹克', image: '/uploads/products/gxg-jacket.jpg', originalPrice: 699, promotionPrice: 499, stock: 150 },
+        { name: '太平鸟男装卫衣', image: '/uploads/products/peacebird-hoodie.jpg', originalPrice: 459, promotionPrice: 329, stock: 220 },
+        { name: '马克华菲牛仔裤', image: '/uploads/products/fairwhale-jeans.jpg', originalPrice: 499, promotionPrice: 359, stock: 180 },
+        { name: '杰克琼斯T恤', image: '/uploads/products/jj-tshirt.jpg', originalPrice: 199, promotionPrice: 139, stock: 300 }
+    ]},
+    { activityName: '女装日-时尚新品', categoryId: 65, categoryName: '女装', bannerImage: '/uploads/category-day/women-banner.jpg', description: '女装新品特惠，展现优雅魅力', products: [
+        { name: 'ONLY秋季连衣裙', image: '/uploads/products/only-dress.jpg', originalPrice: 599, promotionPrice: 399, stock: 180 },
+        { name: 'VERO MODA针织衫', image: '/uploads/products/vero-sweater.jpg', originalPrice: 399, promotionPrice: 279, stock: 200 },
+        { name: '优衣库女式羽绒服', image: '/uploads/products/uniqlo-down.jpg', originalPrice: 799, promotionPrice: 599, stock: 150 },
+        { name: 'ZARA半身裙', image: '/uploads/products/zara-skirt.jpg', originalPrice: 399, promotionPrice: 299, stock: 220 },
+        { name: 'H&M风衣外套', image: '/uploads/products/hm-coat.jpg', originalPrice: 699, promotionPrice: 499, stock: 160 }
+    ]},
+    { activityName: '美妆日-护肤专场', categoryId: 61, categoryName: '美妆护肤', bannerImage: '/uploads/category-day/beauty-banner.jpg', description: '大牌美妆限时特惠，焕发肌肤光彩', products: [
+        { name: 'SK-II神仙水230ml', image: '/uploads/products/skii-essence.jpg', originalPrice: 1690, promotionPrice: 1299, stock: 200 },
+        { name: '雅诗兰黛小棕瓶50ml', image: '/uploads/products/estee-serum.jpg', originalPrice: 890, promotionPrice: 699, stock: 180 },
+        { name: '兰蔻粉水400ml', image: '/uploads/products/lancome-toner.jpg', originalPrice: 520, promotionPrice: 399, stock: 250 },
+        { name: '海蓝之谜面霜60ml', image: '/uploads/products/lamer-cream.jpg', originalPrice: 2980, promotionPrice: 2499, stock: 100 },
+        { name: '资生堂红腰子精华', image: '/uploads/products/shiseido-essence.jpg', originalPrice: 680, promotionPrice: 499, stock: 200 }
+    ]},
+    { activityName: '运动日-健身装备', categoryId: 84, categoryName: '运动户外', bannerImage: '/uploads/category-day/sports-banner.jpg', description: '运动装备全场优惠，释放活力', products: [
+        { name: '耐克Air Max跑鞋', image: '/uploads/products/nike-shoes.jpg', originalPrice: 899, promotionPrice: 699, stock: 150 },
+        { name: '阿迪达斯运动套装', image: '/uploads/products/adidas-set.jpg', originalPrice: 799, promotionPrice: 599, stock: 180 },
+        { name: 'Under Armour压缩衣', image: '/uploads/products/ua-shirt.jpg', originalPrice: 399, promotionPrice: 279, stock: 200 },
+        { name: '李宁运动裤', image: '/uploads/products/lining-pants.jpg', originalPrice: 299, promotionPrice: 199, stock: 250 },
+        { name: 'PUMA运动背包', image: '/uploads/products/puma-bag.jpg', originalPrice: 299, promotionPrice: 199, stock: 220 }
+    ]},
+    { activityName: '鞋靴日-潮流款式', categoryId: 103, categoryName: '鞋靴', bannerImage: '/uploads/category-day/shoes-banner.jpg', description: '潮流鞋靴，步履时尚每一天', products: [
+        { name: '百丽真皮短靴', image: '/uploads/products/belle-boots.jpg', originalPrice: 599, promotionPrice: 399, stock: 180 },
+        { name: '达芙妮高跟鞋', image: '/uploads/products/daphne-heels.jpg', originalPrice: 399, promotionPrice: 279, stock: 200 },
+        { name: '斯凯奇休闲鞋', image: '/uploads/products/skechers-casual.jpg', originalPrice: 499, promotionPrice: 359, stock: 220 },
+        { name: 'Clarks皮鞋', image: '/uploads/products/clarks-shoes.jpg', originalPrice: 899, promotionPrice: 699, stock: 150 },
+        { name: '骆驼运动鞋', image: '/uploads/products/camel-sneakers.jpg', originalPrice: 299, promotionPrice: 219, stock: 250 }
+    ]},
+    { activityName: '箱包日-出行必备', categoryId: 104, categoryName: '箱包配饰', bannerImage: '/uploads/category-day/bags-banner.jpg', description: '精选箱包，开启轻松旅程', products: [
+        { name: '新秀丽拉杆箱28寸', image: '/uploads/products/samsonite-luggage.jpg', originalPrice: 1299, promotionPrice: 999, stock: 100 },
+        { name: 'Coach女士手提包', image: '/uploads/products/coach-bag.jpg', originalPrice: 2899, promotionPrice: 2299, stock: 80 },
+        { name: '小米旅行箱20寸', image: '/uploads/products/xiaomi-suitcase.jpg', originalPrice: 499, promotionPrice: 399, stock: 200 },
+        { name: 'MCM双肩包', image: '/uploads/products/mcm-backpack.jpg', originalPrice: 5999, promotionPrice: 4999, stock: 60 },
+        { name: '外交官商务包', image: '/uploads/products/diplomat-briefcase.jpg', originalPrice: 599, promotionPrice: 449, stock: 150 }
+    ]},
+    { activityName: '家居日-温馨生活', categoryId: 72, categoryName: '家居日用', bannerImage: '/uploads/category-day/home-banner.jpg', description: '品质家居好物，打造温馨空间', products: [
+        { name: '无印良品收纳盒', image: '/uploads/products/muji-storage.jpg', originalPrice: 199, promotionPrice: 149, stock: 300 },
+        { name: '宜家四件套床品', image: '/uploads/products/ikea-bedding.jpg', originalPrice: 399, promotionPrice: 299, stock: 200 },
+        { name: '南极人毛毯', image: '/uploads/products/nanjiren-blanket.jpg', originalPrice: 299, promotionPrice: 199, stock: 250 },
+        { name: '九牧卫浴套装', image: '/uploads/products/jomoo-bath.jpg', originalPrice: 899, promotionPrice: 699, stock: 120 },
+        { name: '乐扣乐扣保鲜盒', image: '/uploads/products/lock-container.jpg', originalPrice: 159, promotionPrice: 99, stock: 350 }
+    ]},
+    { activityName: '食品日-美味零食', categoryId: 78, categoryName: '食品生鲜', bannerImage: '/uploads/category-day/food-banner.jpg', description: '囤货好时机，美味零食大集合', products: [
+        { name: '三只松鼠坚果礼盒', image: '/uploads/products/squirrel-nuts.jpg', originalPrice: 199, promotionPrice: 149, stock: 400 },
+        { name: '良品铺子零食大礼包', image: '/uploads/products/bestore-snacks.jpg', originalPrice: 299, promotionPrice: 219, stock: 350 },
+        { name: '百草味每日坚果', image: '/uploads/products/bcw-nuts.jpg', originalPrice: 159, promotionPrice: 119, stock: 300 },
+        { name: '来伊份蜜饯组合', image: '/uploads/products/lyfen-dried.jpg', originalPrice: 99, promotionPrice: 69, stock: 450 },
+        { name: '周黑鸭礼盒装', image: '/uploads/products/zhou-duck.jpg', originalPrice: 199, promotionPrice: 159, stock: 250 }
+    ]},
+    { activityName: '数码日-科技好物', categoryId: 90, categoryName: '数码家电', bannerImage: '/uploads/category-day/digital-banner.jpg', description: '数码产品特惠，科技改变生活', products: [
+        { name: '小米13 Pro 5G', image: '/uploads/products/xiaomi-phone.jpg', originalPrice: 4999, promotionPrice: 4499, stock: 100 },
+        { name: 'AirPods Pro 2代', image: '/uploads/products/airpods.jpg', originalPrice: 1899, promotionPrice: 1699, stock: 150 },
+        { name: '华为MateBook笔记本', image: '/uploads/products/huawei-laptop.jpg', originalPrice: 5999, promotionPrice: 5499, stock: 80 },
+        { name: '罗技无线鼠标', image: '/uploads/products/logitech-mouse.jpg', originalPrice: 199, promotionPrice: 149, stock: 300 },
+        { name: '小米充电宝20000mAh', image: '/uploads/products/xiaomi-powerbank.jpg', originalPrice: 149, promotionPrice: 99, stock: 500 }
+    ]},
+    { activityName: '母婴日-宝宝用品', categoryId: 95, categoryName: '母婴儿童', bannerImage: '/uploads/category-day/baby-banner.jpg', description: '母婴用品全场8折，呵护宝宝成长', products: [
+        { name: '好奇纸尿裤XL码', image: '/uploads/products/huggies-diaper.jpg', originalPrice: 199, promotionPrice: 159, stock: 300 },
+        { name: '贝亲奶瓶套装', image: '/uploads/products/pigeon-bottle.jpg', originalPrice: 299, promotionPrice: 239, stock: 200 },
+        { name: '飞鹤奶粉3段800g', image: '/uploads/products/feihe-milk.jpg', originalPrice: 358, promotionPrice: 299, stock: 250 },
+        { name: '费雪玩具早教套装', image: '/uploads/products/fisher-toy.jpg', originalPrice: 399, promotionPrice: 299, stock: 180 },
+        { name: '全棉时代婴儿服', image: '/uploads/products/purcotton-baby.jpg', originalPrice: 199, promotionPrice: 159, stock: 220 }
+    ]},
+    { activityName: '图书日-阅读时光', categoryId: 105, categoryName: '图书音像', bannerImage: '/uploads/category-day/book-banner.jpg', description: '精选好书，开启智慧阅读之旅', products: [
+        { name: '《活着》余华著', image: '/uploads/products/book-alive.jpg', originalPrice: 39, promotionPrice: 29, stock: 500 },
+        { name: '《三体》刘慈欣', image: '/uploads/products/book-threebody.jpg', originalPrice: 99, promotionPrice: 79, stock: 400 },
+        { name: '《平凡的世界》', image: '/uploads/products/book-ordinary.jpg', originalPrice: 89, promotionPrice: 69, stock: 450 },
+        { name: '《人类简史》', image: '/uploads/products/book-sapiens.jpg', originalPrice: 68, promotionPrice: 49, stock: 350 },
+        { name: '儿童绘本10册', image: '/uploads/products/book-children.jpg', originalPrice: 199, promotionPrice: 149, stock: 300 }
+    ]},
+    { activityName: '珠宝日-璀璨时刻', categoryId: 106, categoryName: '珠宝首饰', bannerImage: '/uploads/category-day/jewelry-banner.jpg', description: '精选珠宝首饰，点亮优雅气质', products: [
+        { name: '周大福黄金手镯', image: '/uploads/products/ctf-bracelet.jpg', originalPrice: 3999, promotionPrice: 3599, stock: 80 },
+        { name: '施华洛世奇项链', image: '/uploads/products/swarovski-necklace.jpg', originalPrice: 899, promotionPrice: 699, stock: 150 },
+        { name: '潘多拉手链', image: '/uploads/products/pandora-bracelet.jpg', originalPrice: 1299, promotionPrice: 999, stock: 120 },
+        { name: '周生生钻石戒指', image: '/uploads/products/chowsangsang-ring.jpg', originalPrice: 5999, promotionPrice: 5399, stock: 60 },
+        { name: 'APM Monaco耳环', image: '/uploads/products/apm-earrings.jpg', originalPrice: 699, promotionPrice: 549, stock: 200 }
+    ]},
+    { activityName: '玩具日-童趣时光', categoryId: 107, categoryName: '玩具乐器', bannerImage: '/uploads/category-day/toy-banner.jpg', description: '益智玩具，陪伴孩子快乐成长', products: [
+        { name: '乐高积木创意系列', image: '/uploads/products/lego-set.jpg', originalPrice: 599, promotionPrice: 449, stock: 200 },
+        { name: '芭比娃娃梦幻屋', image: '/uploads/products/barbie-house.jpg', originalPrice: 899, promotionPrice: 699, stock: 150 },
+        { name: '费雪益智早教', image: '/uploads/products/fisher-edu.jpg', originalPrice: 399, promotionPrice: 299, stock: 250 },
+        { name: '孩之宝变形金刚', image: '/uploads/products/hasbro-transformer.jpg', originalPrice: 499, promotionPrice: 379, stock: 180 },
+        { name: '雅马哈电子琴', image: '/uploads/products/yamaha-keyboard.jpg', originalPrice: 1299, promotionPrice: 999, stock: 100 }
+    ]},
+    { activityName: '宠物日-爱宠专场', categoryId: 108, categoryName: '宠物用品', bannerImage: '/uploads/category-day/pet-banner.jpg', description: '宠物用品优惠，给爱宠最好的呵护', products: [
+        { name: '皇家猫粮10kg', image: '/uploads/products/royal-catfood.jpg', originalPrice: 599, promotionPrice: 499, stock: 200 },
+        { name: '比瑞吉狗粮12kg', image: '/uploads/products/bridge-dogfood.jpg', originalPrice: 799, promotionPrice: 659, stock: 180 },
+        { name: '猫砂盆全自动', image: '/uploads/products/auto-litterbox.jpg', originalPrice: 899, promotionPrice: 699, stock: 120 },
+        { name: '宠物智能饮水机', image: '/uploads/products/pet-fountain.jpg', originalPrice: 299, promotionPrice: 219, stock: 250 },
+        { name: '宠物外出便携包', image: '/uploads/products/pet-carrier.jpg', originalPrice: 199, promotionPrice: 149, stock: 300 }
+    ]}
+];
+
+let stats = { total: categoryData.length, success: 0, fail: 0 };
+
+function updateStats() {
+    document.getElementById('categoryCount').textContent = stats.total;
+    document.getElementById('successCount').textContent = stats.success;
+    document.getElementById('failCount').textContent = stats.fail;
+}
+
+function log(message, type = 'info') {
+    const logArea = document.getElementById('logArea');
+    const time = new Date().toLocaleTimeString();
+    const className = `log-${type}`;
+    logArea.innerHTML += `<div class="${className}">[${time}] ${message}</div>`;
+    logArea.scrollTop = logArea.scrollHeight;
+}
+
+function clearLog() {
+    document.getElementById('logArea').innerHTML = '';
+    stats = { total: categoryData.length, success: 0, fail: 0 };
+    updateStats();
+    log('✅ 日志已清空', 'info');
+}
+
+async function testConnection() {
+    const apiUrl = document.getElementById('apiUrl').value;
+    log('🔍 正在测试连接...', 'info');
+    try {
+        const response = await fetch(`${apiUrl}/api/category-day/list?page=1&pageSize=1`);
+        if (response.ok) {
+            log('✅ 连接成功！后端API运行正常', 'success');
+        } else {
+            log(`❌ 连接失败！HTTP状态码: ${response.status}`, 'error');
+        }
+    } catch (error) {
+        log(`❌ 连接失败！错误: ${error.message}`, 'error');
+    }
+}
+
+async function insertCategoryDay(data) {
+    const apiUrl = document.getElementById('apiUrl').value;
+    const now = new Date();
+    const startTime = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const endTime = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    const categoryDayData = {
+        activityName: data.activityName,
+        categoryId: data.categoryId,
+        categoryName: data.categoryName,
+        bannerImage: data.bannerImage,
+        description: data.description,
+        startTime: startTime.toISOString().slice(0, 19).replace('T', ' '),
+        endTime: endTime.toISOString().slice(0, 19).replace('T', ' '),
+        status: 1,
+        sortOrder: data.categoryId
+    };
+
+    try {
+        const response = await fetch(`${apiUrl}/api/category-day`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(categoryDayData)
+        });
+
+        if (!response.ok) throw new Error(`创建活动失败: ${response.status}`);
+        
+        const result = await response.json();
+        const categoryDayId = result.data;
+        log(`✅ 创建活动: ${data.activityName} (ID: ${categoryDayId})`, 'success');
+
+        for (let i = 0; i < data.products.length; i++) {
+            const product = data.products[i];
+            const productData = {
+                categoryDayId: categoryDayId,
+                productId: data.categoryId * 100 + i + 1,
+                productName: product.name,
+                productImage: product.image,
+                originalPrice: product.originalPrice,
+                promotionPrice: product.promotionPrice,
+                stock: product.stock,
+                soldCount: Math.floor(Math.random() * 100),
+                sortOrder: i + 1,
+                status: 1
+            };
+
+            const productResponse = await fetch(`${apiUrl}/api/category-day/${categoryDayId}/products`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(productData)
+            });
+
+            if (productResponse.ok) {
+                log(`  ➕ 添加商品: ${product.name}`, 'info');
+            } else {
+                log(`  ⚠️ 商品添加失败: ${product.name}`, 'warn');
+            }
+        }
+
+        stats.success++;
+        updateStats();
+        return true;
+    } catch (error) {
+        log(`❌ 失败: ${data.activityName} - ${error.message}`, 'error');
+        stats.fail++;
+        updateStats();
+        return false;
+    }
+}
+
+async function insertAllData() {
+    log('🚀 开始批量插入品类日数据...', 'info');
+    log(`📊 共 ${categoryData.length} 个分类等待插入`, 'info');
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+
+    for (let i = 0; i < categoryData.length; i++) {
+        log(`\n[${i + 1}/${categoryData.length}] 处理: ${categoryData[i].activityName}`, 'info');
+        await insertCategoryDay(categoryData[i]);
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+    log(`🎉 批量插入完成！成功: ${stats.success}，失败: ${stats.fail}`, 'success');
+}
+
+updateStats();
+log('✅ 工具已就绪，共 15 个品类待插入', 'success');
+log('💡 点击"测试连接"检查后端服务，点击"开始批量插入"执行插入操作', 'info');
+    </script>
+</body>
+</html>

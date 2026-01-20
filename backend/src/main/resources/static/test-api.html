@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商贸城会员系统 - API测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .api-section {
+            background: white;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .api-section h2 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 8px 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 商贸城会员系统</h1>
+        <p>API接口测试中心</p>
+    </div>
+
+    <div class="grid">
+        <!-- 轮播广告管理 -->
+        <div class="api-section">
+            <h2>🎯 轮播广告管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/banner/active', null, '获取启用广告')">获取启用广告</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/banner/list?current=1&size=5', null, '广告列表')">广告列表</button>
+            <div id="banner-result" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 商品分类管理 -->
+        <div class="api-section">
+            <h2>📂 商品分类管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/category/list?current=1&size=10', null, '分类列表')">分类列表</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/category/tree', null, '分类树')">分类树结构</button>
+            <div id="category-result" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 品牌管理 -->
+        <div class="api-section">
+            <h2>🏷️ 品牌管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/brand/list?current=1&size=10', null, '品牌列表')">品牌列表</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/brand/featured', null, '精选品牌')">精选品牌</button>
+            <div id="brand-result" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 商品管理 -->
+        <div class="api-section">
+            <h2>🛍️ 商品管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/product/list?current=1&size=5', null, '商品列表')">商品列表</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/product/recommended', null, '推荐商品')">推荐商品</button>
+            <div id="product-result" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 优惠券管理 -->
+        <div class="api-section">
+            <h2>🎫 优惠券管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/coupons/list?current=1&size=5', null, '优惠券列表')">优惠券列表</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/coupons/newbie', null, '新人券')">新人券</button>
+            <div id="coupon-result" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div class="api-section">
+            <h2>📋 订单管理</h2>
+            <button class="test-button" onclick="testAPI('GET', '/api/order/list?current=1&size=5', null, '订单列表')">订单列表</button>
+            <button class="test-button" onclick="testAPI('GET', '/api/order/statistics', null, '订单统计')">订单统计</button>
+            <div id="order-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:7301';
+        
+        async function testAPI(method, endpoint, data, title) {
+            const resultId = endpoint.split('/')[2] + '-result';
+            const resultDiv = document.getElementById(resultId);
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = `正在测试: ${title}...\n请求地址: ${method} ${BASE_URL}${endpoint}`;
+            
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (data && method !== 'GET') {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(BASE_URL + endpoint, options);
+                const result = await response.json();
+                
+                resultDiv.className = response.ok ? 'result' : 'result error';
+                resultDiv.textContent = `✅ ${title} - 测试结果:\n${JSON.stringify(result, null, 2)}`;
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ ${title} - 测试失败:\n错误信息: ${error.message}\n\n可能原因:\n1. 后端服务未启动\n2. 接口地址错误\n3. 网络连接问题`;
+            }
+        }
+        
+        // 页面加载完成后自动测试基础接口
+        window.onload = function() {
+            setTimeout(() => {
+                testAPI('GET', '/api/banner/active', null, '获取启用广告');
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

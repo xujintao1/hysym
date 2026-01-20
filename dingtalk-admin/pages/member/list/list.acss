@@ -1,0 +1,26 @@
+/* 会员列表样式 */
+.page-container { min-height: 100vh; background: #F5F5F5; display: flex; flex-direction: column; }
+.search-bar { background: #FFF; padding: 16rpx 24rpx; }
+.search-wrap { display: flex; align-items: center; background: #F5F5F5; border-radius: 32rpx; padding: 8rpx 16rpx; }
+.search-input { flex: 1; padding: 12rpx 16rpx; font-size: 26rpx; }
+.search-btn { color: #1677FF; font-size: 28rpx; padding: 0 16rpx; }
+
+.member-list { flex: 1; padding: 24rpx; }
+.member-card { display: flex; align-items: center; background: #FFF; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; }
+.member-avatar { width: 100rpx; height: 100rpx; border-radius: 50%; margin-right: 20rpx; background: #F0F0F0; }
+.member-info { flex: 1; }
+.member-name { display: flex; align-items: center; margin-bottom: 8rpx; }
+.member-name .name { font-size: 30rpx; font-weight: 600; color: #333; margin-right: 12rpx; }
+.level-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 12rpx; background: #E6F4FF; color: #1677FF; }
+.level-tag.level-2 { background: #F6FFED; color: #52C41A; }
+.level-tag.level-3 { background: #FFF7E6; color: #FA8C16; }
+.level-tag.level-4 { background: #F9F0FF; color: #722ED1; }
+.member-phone { font-size: 26rpx; color: #999; margin-bottom: 8rpx; }
+.member-stats { display: flex; gap: 24rpx; }
+.stat-item { font-size: 24rpx; color: #666; }
+.arrow { font-size: 32rpx; color: #CCC; }
+
+.loading, .no-more { text-align: center; padding: 32rpx; color: #999; font-size: 26rpx; }
+.empty { display: flex; flex-direction: column; align-items: center; padding: 80rpx 0; }
+.empty-icon { font-size: 80rpx; margin-bottom: 16rpx; }
+.empty-text { font-size: 28rpx; color: #999; }

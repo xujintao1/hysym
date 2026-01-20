@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自动创建新人福利礼包</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        button {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #357ABD;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        .info {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 自动创建新人福利礼包</h1>
+        <p>点击按钮将自动调用API创建4个礼包（会先清空现有数据）</p>
+        
+        <button onclick="createAllPackages()" id="createBtn">开始创建</button>
+        <button onclick="clearLog()">清空日志</button>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const packages = [
+            {
+                name: '银泰新人限时礼遇',
+                description: '好货保真直降 专享福利不停 3张专属优惠券',
+                coverImage: 'https://picsum.photos/750/400?random=newbie1',
+                couponIds: '1,2,3',
+                validDays: 7,
+                receiveCondition: 'new_user',
+                totalLimit: 10000,
+                userLimit: 1,
+                status: 1,
+                sortOrder: 1
+            },
+            {
+                name: '品类专享福利包',
+                description: '美妆护肤专享 大牌直降优惠 4张品类券',
+                coverImage: 'https://picsum.photos/750/400?random=newbie2',
+                couponIds: '4,5,6,7',
+                validDays: 15,
+                receiveCondition: 'new_user',
+                totalLimit: 5000,
+                userLimit: 1,
+                status: 1,
+                sortOrder: 2
+            },
+            {
+                name: '会员升级福利',
+                description: '升级会员专享 更多权益解锁 5张超值券',
+                coverImage: 'https://picsum.photos/750/400?random=newbie3',
+                couponIds: '8,9,10,11,12',
+                validDays: 30,
+                receiveCondition: 'vip_user',
+                totalLimit: 3000,
+                userLimit: 1,
+                status: 1,
+                sortOrder: 3
+            },
+            {
+                name: '首次登录礼包',
+                description: '欢迎回来 开启购物之旅 2张通用券',
+                coverImage: 'https://picsum.photos/750/400?random=newbie4',
+                couponIds: '13,14',
+                validDays: 7,
+                receiveCondition: 'first_login',
+                totalLimit: 0,
+                userLimit: 1,
+                status: 1,
+                sortOrder: 4
+            }
+        ];
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div class="${type}">[${time}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function deleteAllPackages() {
+            try {
+                log('获取现有礼包列表...', 'info');
+                const listResponse = await fetch('http://localhost:8080/api/newbie-package/list?current=1&size=100');
+                const listData = await listResponse.json();
+                
+                if (listData.code === 200 && listData.data.records.length > 0) {
+                    log(`找到 ${listData.data.records.length} 个现有礼包，开始删除...`, 'info');
+                    
+                    for (const pkg of listData.data.records) {
+                        const deleteResponse = await fetch(`http://localhost:8080/api/newbie-package/${pkg.id}`, {
+                            method: 'DELETE'
+                        });
+                        const deleteData = await deleteResponse.json();
+                        
+                        if (deleteData.code === 200) {
+                            log(`✓ 删除礼包 ID:${pkg.id}`, 'success');
+                        } else {
+                            log(`✗ 删除失败 ID:${pkg.id} - ${deleteData.message}`, 'error');
+                        }
+                    }
+                } else {
+                    log('没有找到现有礼包', 'info');
+                }
+            } catch (error) {
+                log(`删除礼包时出错: ${error.message}`, 'error');
+            }
+        }
+
+        async function createAllPackages() {
+            const btn = document.getElementById('createBtn');
+            btn.disabled = true;
+            btn.textContent = '创建中...';
+            
+            clearLog();
+            log('========== 开始创建新人福利礼包 ==========', 'info');
+            
+            // 先删除现有数据
+            await deleteAllPackages();
+            
+            log('', 'info');
+            log('========== 开始创建新礼包 ==========', 'info');
+            
+            // 创建新礼包
+            let successCount = 0;
+            for (let i = 0; i < packages.length; i++) {
+                try {
+                    log(`创建第 ${i + 1} 个礼包: ${packages[i].name}...`, 'info');
+                    
+                    const response = await fetch('http://localhost:8080/api/newbie-package', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(packages[i])
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.code === 200) {
+                        log(`✓ 创建成功: ${packages[i].name}`, 'success');
+                        successCount++;
+                    } else {
+                        log(`✗ 创建失败: ${packages[i].name} - ${data.message}`, 'error');
+                    }
+                } catch (error) {
+                    log(`✗ 创建失败: ${packages[i].name} - ${error.message}`, 'error');
+                }
+            }
+            
+            log('', 'info');
+            log(`========== 完成！成功创建 ${successCount}/${packages.length} 个礼包 ==========`, successCount === packages.length ? 'success' : 'error');
+            
+            if (successCount === packages.length) {
+                log('', 'info');
+                log('请访问 http://localhost:5173/marketing/newbie-package 查看结果', 'success');
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '重新创建';
+        }
+    </script>
+</body>
+</html>

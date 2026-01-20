@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量创建品牌数据</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .info-box {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff9800;
+        }
+        .info-box strong {
+            color: #e65100;
+        }
+        .info-box ul {
+            margin-top: 10px;
+            margin-left: 20px;
+        }
+        .info-box li {
+            margin: 5px 0;
+            color: #555;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #f5576c;
+        }
+        .brand-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .brand-item {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #666;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #createBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        #createBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+        #createBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        button:nth-child(2) {
+            background: #ff9800;
+            color: white;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #f5576c;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .success { color: #4caf50; font-weight: 500; }
+        .error { color: #f44336; font-weight: 500; }
+        .info { color: #666; }
+        .warning { color: #ff9800; font-weight: 500; }
+        .section { color: #f5576c; font-weight: bold; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏷️ 品牌数据批量创建工具</h1>
+        
+        <div class="info-box">
+            <strong>📋 品牌管理的作用：</strong>
+            <ul>
+                <li><strong>品牌筛选：</strong>用户可以按品牌查找商品（如：查看所有Nike商品）</li>
+                <li><strong>品牌专区：</strong>展示特定品牌的所有商品和活动</li>
+                <li><strong>品牌日活动：</strong>支持"超级品牌日"等营销活动</li>
+                <li><strong>数据分析：</strong>统计各品牌的销售数据、用户偏好</li>
+                <li><strong>商品分类：</strong>商品通过brand_id关联到品牌，方便管理</li>
+            </ul>
+        </div>
+
+        <div class="section-title">📦 将要创建的品牌（共30个）</div>
+
+        <div class="section-title" style="font-size: 14px; border: none; margin-top: 10px;">运动品牌 (8个)</div>
+        <div class="brand-grid">
+            <div class="brand-item">Nike 耐克</div>
+            <div class="brand-item">Adidas 阿迪达斯</div>
+            <div class="brand-item">PUMA 彪马</div>
+            <div class="brand-item">New Balance 新百伦</div>
+            <div class="brand-item">李宁 LI-NING</div>
+            <div class="brand-item">Under Armour 安德玛</div>
+            <div class="brand-item">Lululemon 露露乐蒙</div>
+            <div class="brand-item">Asics 亚瑟士</div>
+        </div>
+
+        <div class="section-title" style="font-size: 14px; border: none;">美妆品牌 (10个)</div>
+        <div class="brand-grid">
+            <div class="brand-item">SK-II</div>
+            <div class="brand-item">Estée Lauder 雅诗兰黛</div>
+            <div class="brand-item">Lancôme 兰蔻</div>
+            <div class="brand-item">La Mer 海蓝之谜</div>
+            <div class="brand-item">Dior 迪奥</div>
+            <div class="brand-item">Clarins 娇韵诗</div>
+            <div class="brand-item">Shiseido 资生堂</div>
+            <div class="brand-item">Guerlain 娇兰</div>
+            <div class="brand-item">Kiehl's 科颜氏</div>
+            <div class="brand-item">Decorté 黛珂</div>
+        </div>
+
+        <div class="section-title" style="font-size: 14px; border: none;">服饰品牌 (8个)</div>
+        <div class="brand-grid">
+            <div class="brand-item">UNIQLO 优衣库</div>
+            <div class="brand-item">ZARA</div>
+            <div class="brand-item">H&M</div>
+            <div class="brand-item">ONLY</div>
+            <div class="brand-item">VERO MODA</div>
+            <div class="brand-item">Massimo Dutti</div>
+            <div class="brand-item">GAP</div>
+            <div class="brand-item">COS</div>
+        </div>
+
+        <div class="section-title" style="font-size: 14px; border: none;">数码品牌 (4个)</div>
+        <div class="brand-grid">
+            <div class="brand-item">Apple 苹果</div>
+            <div class="brand-item">小米 MI</div>
+            <div class="brand-item">华为 HUAWEI</div>
+            <div class="brand-item">Sony 索尼</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="totalBrands">0</div>
+                <div class="label">品牌总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="successCount">0</div>
+                <div class="label">创建成功</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="failCount">0</div>
+                <div class="label">创建失败</div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button onclick="createAllBrands()" id="createBtn">🚀 开始创建品牌</button>
+            <button onclick="clearLog()">🗑️ 清空日志</button>
+        </div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        
+        // 品牌数据（根据商品和店铺数据整理）
+        const brands = [
+            // 运动品牌
+            { name: 'Nike', logo: 'https://picsum.photos/200/200?text=Nike', description: '全球著名运动品牌，Just Do It', sortOrder: 1, status: 1 },
+            { name: 'Adidas', logo: 'https://picsum.photos/200/200?text=Adidas', description: '德国运动品牌，三条纹标志', sortOrder: 2, status: 1 },
+            { name: 'PUMA', logo: 'https://picsum.photos/200/200?text=PUMA', description: '德国运动品牌，速度与力量', sortOrder: 3, status: 1 },
+            { name: 'New Balance', logo: 'https://picsum.photos/200/200?text=NB', description: '美国运动品牌，慢跑鞋专家', sortOrder: 4, status: 1 },
+            { name: '李宁', logo: 'https://picsum.photos/200/200?text=LI-NING', description: '中国运动品牌，一切皆有可能', sortOrder: 5, status: 1 },
+            { name: 'Under Armour', logo: 'https://picsum.photos/200/200?text=UA', description: '美国运动装备品牌，专业运动表现', sortOrder: 6, status: 1 },
+            { name: 'Lululemon', logo: 'https://picsum.photos/200/200?text=Lululemon', description: '加拿大瑜伽服品牌，时尚运动', sortOrder: 7, status: 1 },
+            { name: 'Asics', logo: 'https://picsum.photos/200/200?text=Asics', description: '日本运动品牌，跑鞋专家', sortOrder: 8, status: 1 },
+            
+            // 美妆品牌
+            { name: 'SK-II', logo: 'https://picsum.photos/200/200?text=SK-II', description: '日本高端护肤品牌，Pitera精华', sortOrder: 11, status: 1 },
+            { name: 'Estée Lauder', logo: 'https://picsum.photos/200/200?text=EsteeLauder', description: '美国奢华护肤品牌，小棕瓶经典', sortOrder: 12, status: 1 },
+            { name: 'Lancôme', logo: 'https://picsum.photos/200/200?text=Lancome', description: '法国高端美妆品牌，玫瑰之美', sortOrder: 13, status: 1 },
+            { name: 'La Mer', logo: 'https://picsum.photos/200/200?text=LaMer', description: '奢华海洋护肤品牌，面霜之王', sortOrder: 14, status: 1 },
+            { name: 'Dior', logo: 'https://picsum.photos/200/200?text=Dior', description: '法国奢侈品牌，优雅与美丽', sortOrder: 15, status: 1 },
+            { name: 'Clarins', logo: 'https://picsum.photos/200/200?text=Clarins', description: '法国植物护肤品牌，天然美肌', sortOrder: 16, status: 1 },
+            { name: 'Shiseido', logo: 'https://picsum.photos/200/200?text=Shiseido', description: '日本百年护肤品牌，东方美学', sortOrder: 17, status: 1 },
+            { name: 'Guerlain', logo: 'https://picsum.photos/200/200?text=Guerlain', description: '法国皇室御用品牌，奢华经典', sortOrder: 18, status: 1 },
+            { name: "Kiehl's", logo: 'https://picsum.photos/200/200?text=Kiehls', description: '美国药妆品牌，天然护肤', sortOrder: 19, status: 1 },
+            { name: 'Decorté', logo: 'https://picsum.photos/200/200?text=Decorte', description: '日本高端护肤品牌，紫苏水经典', sortOrder: 20, status: 1 },
+            
+            // 服饰品牌
+            { name: 'UNIQLO', logo: 'https://picsum.photos/200/200?text=UNIQLO', description: '日本快时尚品牌，简约舒适', sortOrder: 21, status: 1 },
+            { name: 'ZARA', logo: 'https://picsum.photos/200/200?text=ZARA', description: '西班牙快时尚品牌，时尚潮流', sortOrder: 22, status: 1 },
+            { name: 'H&M', logo: 'https://picsum.photos/200/200?text=H&M', description: '瑞典快时尚品牌，平价时尚', sortOrder: 23, status: 1 },
+            { name: 'ONLY', logo: 'https://picsum.photos/200/200?text=ONLY', description: '丹麦女装品牌，都市女性', sortOrder: 24, status: 1 },
+            { name: 'VERO MODA', logo: 'https://picsum.photos/200/200?text=VEROMODA', description: '丹麦女装品牌，优雅知性', sortOrder: 25, status: 1 },
+            { name: 'Massimo Dutti', logo: 'https://picsum.photos/200/200?text=MD', description: '西班牙轻奢品牌，质感生活', sortOrder: 26, status: 1 },
+            { name: 'GAP', logo: 'https://picsum.photos/200/200?text=GAP', description: '美国休闲服饰品牌，经典美式', sortOrder: 27, status: 1 },
+            { name: 'COS', logo: 'https://picsum.photos/200/200?text=COS', description: '瑞典设计师品牌，北欧简约', sortOrder: 28, status: 1 },
+            
+            // 数码品牌
+            { name: 'Apple', logo: 'https://picsum.photos/200/200?text=Apple', description: '美国科技巨头，创新引领者', sortOrder: 31, status: 1 },
+            { name: '小米', logo: 'https://picsum.photos/200/200?text=MI', description: '中国智能科技品牌，为发烧而生', sortOrder: 32, status: 1 },
+            { name: '华为', logo: 'https://picsum.photos/200/200?text=HUAWEI', description: '中国科技品牌，智能生活', sortOrder: 33, status: 1 },
+            { name: 'Sony', logo: 'https://picsum.photos/200/200?text=Sony', description: '日本电子品牌，影音专家', sortOrder: 34, status: 1 }
+        ];
+
+        let stats = {
+            total: brands.length,
+            success: 0,
+            fail: 0
+        };
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div class="${type}">[${time}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            stats = { total: brands.length, success: 0, fail: 0 };
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('totalBrands').textContent = stats.total;
+            document.getElementById('successCount').textContent = stats.success;
+            document.getElementById('failCount').textContent = stats.fail;
+        }
+
+        async function deleteAllBrands() {
+            try {
+                log('🗑️ 获取现有品牌列表...', 'info');
+                const response = await fetch(`${API_BASE}/brands/list?page=1&size=1000`);
+                const data = await response.json();
+                
+                if (data.code === 200 && data.data && data.data.records && data.data.records.length > 0) {
+                    const brandList = data.data.records;
+                    log(`找到 ${brandList.length} 个现有品牌，开始删除...`, 'warning');
+                    
+                    for (let i = 0; i < brandList.length; i++) {
+                        const brand = brandList[i];
+                        const deleteResponse = await fetch(`${API_BASE}/brands/${brand.id}`, {
+                            method: 'DELETE'
+                        });
+                        const deleteData = await deleteResponse.json();
+                        
+                        if (deleteData.code === 200) {
+                            log(`✓ 删除品牌: ${brand.name}`, 'success');
+                        }
+                    }
+                    log(`✅ 已删除 ${brandList.length} 个品牌`, 'success');
+                } else {
+                    log('没有找到现有品牌', 'info');
+                }
+            } catch (error) {
+                log(`❌ 删除品牌时出错: ${error.message}`, 'error');
+            }
+        }
+
+        async function createAllBrands() {
+            const btn = document.getElementById('createBtn');
+            btn.disabled = true;
+            btn.textContent = '创建中...';
+            
+            clearLog();
+            
+            try {
+                log('========== 🚀 开始批量创建品牌数据 ==========', 'section');
+                log('⏰ 开始时间: ' + new Date().toLocaleString(), 'info');
+                
+                // 第1步：删除现有品牌
+                await deleteAllBrands();
+                
+                // 第2步：创建新品牌
+                log('\n========== 📌 创建品牌 ==========', 'section');
+                
+                for (let i = 0; i < brands.length; i++) {
+                    const brand = brands[i];
+                    
+                    try {
+                        const response = await fetch(`${API_BASE}/brands`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(brand)
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.code === 200) {
+                            stats.success++;
+                            log(`✓ 创建品牌 ${i + 1}/${brands.length}: ${brand.name}`, 'success');
+                        } else {
+                            stats.fail++;
+                            log(`✗ 创建失败: ${brand.name} - ${data.message}`, 'error');
+                        }
+                    } catch (error) {
+                        stats.fail++;
+                        log(`❌ 创建品牌出错: ${brand.name} - ${error.message}`, 'error');
+                    }
+                    
+                    updateStats();
+                }
+                
+                // 完成
+                log('\n========== 🎉 全部完成！==========', 'section');
+                log(`✅ 创建成功: ${stats.success} 个品牌`, 'success');
+                if (stats.fail > 0) {
+                    log(`❌ 创建失败: ${stats.fail} 个品牌`, 'error');
+                }
+                log('⏰ 完成时间: ' + new Date().toLocaleString(), 'info');
+                
+            } catch (error) {
+                log(`❌ 批量创建失败: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 开始创建品牌';
+            }
+        }
+
+        // 页面加载时显示说明
+        window.onload = function() {
+            updateStats();
+            log('📝 准备就绪！点击"开始创建品牌"按钮开始批量创建', 'info');
+            log(`📦 将创建 ${brands.length} 个品牌，包括运动、美妆、服饰、数码等品类`, 'info');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/* 财务概览样式 */
+
+.page-container {
+  min-height: 100vh;
+  background-color: #F5F5F5;
+  padding-bottom: 120rpx;
+}
+
+/* 时间选择器 */
+.period-selector {
+  display: flex;
+  background-color: #FFFFFF;
+  padding: 16rpx 24rpx;
+}
+
+.period-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  color: #666666;
+  border-radius: 8rpx;
+  margin: 0 8rpx;
+}
+
+.period-item.active {
+  background-color: #1677FF;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 统计卡片 */
+.stat-cards {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 24rpx;
+  margin: -8rpx;
+}
+
+.stat-card {
+  width: calc(50% - 16rpx);
+  margin: 8rpx;
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.stat-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  margin-right: 16rpx;
+}
+
+.stat-card.blue .stat-icon {
+  background-color: #E6F4FF;
+}
+
+.stat-card.orange .stat-icon {
+  background-color: #FFF7E6;
+}
+
+.stat-card.green .stat-icon {
+  background-color: #F6FFED;
+}
+
+.stat-card.purple .stat-icon {
+  background-color: #F9F0FF;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333333;
+  margin-bottom: 4rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 卡片样式 */
+.card {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 0 24rpx 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.card-more {
+  font-size: 26rpx;
+  color: #1677FF;
+}
+
+/* 菜单列表 */
+.menu-list {
+  margin-top: 16rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  margin-right: 20rpx;
+}
+
+.menu-icon.blue {
+  background-color: #E6F4FF;
+}
+
+.menu-icon.orange {
+  background-color: #FFF7E6;
+}
+
+.menu-icon.green {
+  background-color: #F6FFED;
+}
+
+.menu-content {
+  flex: 1;
+}
+
+.menu-title {
+  font-size: 30rpx;
+  color: #333333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.menu-desc {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.menu-arrow {
+  font-size: 32rpx;
+  color: #CCCCCC;
+}
+
+/* 排行榜 */
+.rank-list {
+  margin-top: 16rpx;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.rank-item:last-child {
+  border-bottom: none;
+}
+
+.rank-num {
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #999999;
+  background-color: #F5F5F5;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+}
+
+.rank-num.top {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA940 100%);
+  color: #FFFFFF;
+}
+
+.rank-info {
+  flex: 1;
+}
+
+.rank-name {
+  font-size: 28rpx;
+  color: #333333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.rank-count {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.rank-amount {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FF7A00;
+}

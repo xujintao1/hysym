@@ -1,0 +1,111 @@
+<!-- 订单列表页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <image class="search-icon" src="/assets/icons/search.png" mode="aspectFit" />
+      <input 
+        class="search-input" 
+        placeholder="搜索订单号/用户名/手机号" 
+        value="{{keyword}}"
+        onInput="onSearchInput"
+        onConfirm="onSearch"
+      />
+      <image 
+        class="clear-icon" 
+        src="/assets/icons/close.png" 
+        mode="aspectFit" 
+        a:if="{{keyword}}"
+        onTap="clearSearch"
+      />
+    </view>
+  </view>
+
+  <!-- 状态筛选Tab -->
+  <view class="status-tabs">
+    <scroll-view class="tabs-scroll" scroll-x>
+      <view 
+        class="tab-item {{currentStatus === item.value ? 'active' : ''}}"
+        a:for="{{statusTabs}}"
+        a:key="value"
+        onTap="onStatusChange"
+        data-value="{{item.value}}"
+      >
+        <text class="tab-text">{{item.label}}</text>
+        <view class="tab-badge" a:if="{{item.count > 0}}">{{item.count > 99 ? '99+' : item.count}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 订单列表 -->
+  <scroll-view 
+    class="order-list"
+    scroll-y
+    onScrollToLower="loadMore"
+    lower-threshold="100"
+  >
+    <!-- 订单卡片 -->
+    <view 
+      class="order-card"
+      a:for="{{orderList}}"
+      a:key="id"
+      onTap="viewOrderDetail"
+      data-id="{{item.id}}"
+    >
+      <!-- 订单头部 -->
+      <view class="order-header">
+        <text class="order-no">{{item.orderNo}}</text>
+        <text class="order-status tag-{{fmt.getOrderStatusType(item.orderStatus)}}">{{fmt.getOrderStatusText(item.orderStatus)}}</text>
+      </view>
+
+      <!-- 商品信息 -->
+      <view class="order-goods">
+        <image class="goods-image" src="{{item.productImage || 'https://via.placeholder.com/80x80/f5f5f5/999999?text=商品'}}" mode="aspectFill" />
+        <view class="goods-info">
+          <text class="goods-name">{{item.productName || '商品'}}</text>
+          <text class="goods-spec">{{item.productSpec || ''}}</text>
+          <view class="goods-price">
+            <text class="price">¥{{fmt.formatMoney(item.actualAmount)}}</text>
+            <text class="quantity">x{{item.quantity || 1}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 用户信息 -->
+      <view class="order-user">
+        <text class="user-name">{{item.userName || item.phone}}</text>
+        <text class="user-phone">{{item.phone}}</text>
+        <text class="order-time">{{fmt.formatDateTime(item.createTime)}}</text>
+      </view>
+
+      <!-- 店铺信息 -->
+      <view class="order-shop">
+        <text class="shop-name">{{item.shopName || '未知店铺'}}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="order-actions" a:if="{{item.orderStatus === 2}}">
+        <button class="btn btn-primary btn-small" onTap="shipOrder" data-id="{{item.id}}" catchtap="true">
+          确认发货
+        </button>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading" a:if="{{loading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 没有更多 -->
+    <view class="no-more" a:if="{{!hasMore && orderList.length > 0}}">
+      <text class="no-more-text">没有更多了</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty" a:if="{{!loading && orderList.length === 0}}">
+      <image class="empty-icon" src="https://via.placeholder.com/120x120/f5f5f5/cccccc?text=暂无订单" mode="aspectFit" />
+      <text class="empty-text">暂无订单</text>
+    </view>
+  </scroll-view>
+</view>

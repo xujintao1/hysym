@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mallmember.mapper.ProductStockMapper">
+
+    <!-- 根据商品ID查询库存 -->
+    <select id="selectByProductId" resultType="com.mallmember.entity.ProductStock">
+        SELECT * FROM product_stock
+        WHERE product_id = #{productId}
+        AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 扣减库存 -->
+    <update id="decreaseStock">
+        UPDATE product_stock
+        SET stock_quantity = stock_quantity - #{quantity},
+            update_time = NOW()
+        WHERE product_id = #{productId}
+        AND stock_quantity >= #{quantity}
+        AND deleted = 0
+    </update>
+
+    <!-- 增加库存 -->
+    <update id="increaseStock">
+        UPDATE product_stock
+        SET stock_quantity = stock_quantity + #{quantity},
+            update_time = NOW()
+        WHERE product_id = #{productId}
+        AND deleted = 0
+    </update>
+
+    <!-- 更新已售数量 -->
+    <update id="updateSoldQuantity">
+        UPDATE product_stock
+        SET sold_quantity = #{soldQuantity},
+            update_time = NOW()
+        WHERE product_id = #{productId}
+        AND deleted = 0
+    </update>
+
+</mapper>

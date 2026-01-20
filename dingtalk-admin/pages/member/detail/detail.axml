@@ -1,0 +1,61 @@
+<!-- 会员详情页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="member-header">
+    <image class="avatar" src="{{member.avatar || 'https://via.placeholder.com/80x80/e0e0e0/666666?text=头像'}}" mode="aspectFill" />
+    <view class="member-info">
+      <view class="name-row">
+        <text class="nickname">{{member.nickname || '用户' + member.id}}</text>
+        <text class="level-tag level-{{member.level}}">{{member.levelName || 'Lv' + member.level}}</text>
+      </view>
+      <text class="phone">{{member.phone || '未绑定手机'}}</text>
+      <text class="join-time">注册时间：{{member.createTime}}</text>
+    </view>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">¥{{fmt.formatMoney(member.totalConsumption)}}</text>
+      <text class="stat-label">累计消费</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{member.points || 0}}</text>
+      <text class="stat-label">当前积分</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{member.orderCount || 0}}</text>
+      <text class="stat-label">订单数</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">资产信息</view>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="label">会员卡余额</text>
+        <text class="value">¥{{fmt.formatMoney(member.cardBalance)}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">优惠券</text>
+        <text class="value">{{member.couponCount || 0}}张</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">最近订单</view>
+    <view class="order-list" a:if="{{orderList.length > 0}}">
+      <view class="order-item" a:for="{{orderList}}" a:key="id">
+        <view class="order-header">
+          <text class="order-no">{{item.orderNo}}</text>
+          <text class="order-status">{{item.statusText}}</text>
+        </view>
+        <view class="order-info">
+          <text class="amount">¥{{fmt.formatMoney(item.totalAmount)}}</text>
+          <text class="time">{{item.createTime}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty-tip" a:else><text>暂无订单记录</text></view>
+  </view>
+</view>

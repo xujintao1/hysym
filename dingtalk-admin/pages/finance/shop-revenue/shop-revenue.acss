@@ -1,0 +1,27 @@
+/* 店铺营业额样式 */
+.page-container { min-height: 100vh; background: #F5F5F5; }
+.filter-bar { display: flex; align-items: center; justify-content: center; background: #FFF; padding: 20rpx; gap: 16rpx; }
+.date-picker { padding: 12rpx 24rpx; background: #F5F5F5; border-radius: 8rpx; font-size: 26rpx; color: #333; }
+.date-sep { color: #999; font-size: 26rpx; }
+
+.stats-card { display: flex; background: linear-gradient(135deg, #52C41A, #95DE64); margin: 24rpx; border-radius: 16rpx; padding: 32rpx; }
+.stat-item { flex: 1; text-align: center; }
+.stat-value { display: block; font-size: 36rpx; font-weight: 600; color: #FFF; }
+.stat-label { font-size: 24rpx; color: rgba(255,255,255,0.8); margin-top: 8rpx; }
+
+.shop-list { height: calc(100vh - 280rpx); padding: 0 24rpx 24rpx; }
+.shop-card { display: flex; align-items: center; background: #FFF; border-radius: 12rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.rank-badge { width: 48rpx; height: 48rpx; border-radius: 50%; background: #E0E0E0; color: #666; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; }
+.rank-badge.top { background: linear-gradient(135deg, #FFD700, #FFA500); color: #FFF; }
+.shop-info { flex: 1; }
+.shop-name { font-size: 28rpx; color: #333; font-weight: 500; margin-bottom: 8rpx; }
+.shop-stats { display: flex; gap: 24rpx; }
+.order-count, .avg-amount { font-size: 22rpx; color: #999; }
+.shop-amount { text-align: right; }
+.amount-value { display: block; font-size: 32rpx; font-weight: 600; color: #52C41A; }
+.amount-label { font-size: 22rpx; color: #999; }
+
+.loading, .no-more { text-align: center; padding: 32rpx; color: #999; font-size: 26rpx; }
+.empty { display: flex; flex-direction: column; align-items: center; padding: 80rpx 0; }
+.empty-icon { font-size: 80rpx; margin-bottom: 16rpx; }
+.empty-text { font-size: 28rpx; color: #999; }

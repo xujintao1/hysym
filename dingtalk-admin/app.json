@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/order/list/list",
+    "pages/order/detail/detail",
+    "pages/order/refund/refund",
+    "pages/finance/overview/overview",
+    "pages/finance/online/online",
+    "pages/finance/offline/offline",
+    "pages/finance/shop-revenue/shop-revenue",
+    "pages/member/list/list",
+    "pages/member/detail/detail",
+    "pages/member/card/card",
+    "pages/shop/list/list",
+    "pages/shop/audit/audit",
+    "pages/product/list/list",
+    "pages/marketing/coupon/coupon",
+    "pages/settings/index/index"
+  ],
+  "window": {
+    "defaultTitle": "商贸城管理",
+    "titleBarColor": "#1677FF",
+    "backgroundColor": "#F5F5F5"
+  },
+  "tabBar": {
+    "textColor": "#999999",
+    "selectedColor": "#1677FF",
+    "backgroundColor": "#FFFFFF",
+    "items": [
+      {
+        "pagePath": "pages/index/index",
+        "name": "首页",
+        "icon": "assets/tabbar/home.png",
+        "activeIcon": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/order/list/list",
+        "name": "订单",
+        "icon": "assets/tabbar/order.png",
+        "activeIcon": "assets/tabbar/order-active.png"
+      },
+      {
+        "pagePath": "pages/finance/overview/overview",
+        "name": "财务",
+        "icon": "assets/tabbar/finance.png",
+        "activeIcon": "assets/tabbar/finance-active.png"
+      },
+      {
+        "pagePath": "pages/settings/index/index",
+        "name": "我的",
+        "icon": "assets/tabbar/mine.png",
+        "activeIcon": "assets/tabbar/mine-active.png"
+      }
+    ]
+  }
+}

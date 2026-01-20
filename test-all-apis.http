@@ -1,0 +1,454 @@
+###############################################
+# 商贸城会员系统 - 完整接口测试集
+# 使用方法：VSCode安装REST Client插件，点击每个请求上方的"Send Request"
+# 或者在PowerShell中执行：.\test-all-apis.ps1
+###############################################
+
+@baseUrl = http://localhost:8080
+@userId = 1
+@token = your-token-here
+
+###############################################
+# 1. 系统健康检查
+###############################################
+
+### 1.1 健康检查
+GET {{baseUrl}}/actuator/health
+
+### 1.2 系统信息
+GET {{baseUrl}}/api/system/info
+
+
+###############################################
+# 2. 用户认证模块
+###############################################
+
+### 2.1 微信登录
+POST {{baseUrl}}/api/wx/login
+Content-Type: application/json
+
+{
+  "code": "test-wx-code",
+  "nickName": "测试用户",
+  "avatarUrl": "https://example.com/avatar.jpg"
+}
+
+### 2.2 获取用户信息
+GET {{baseUrl}}/api/user/info/{{userId}}
+
+
+###############################################
+# 3. 商品管理模块
+###############################################
+
+### 3.1 商品列表（分页）
+GET {{baseUrl}}/api/product/page?current=1&size=10
+
+### 3.2 商品详情
+GET {{baseUrl}}/api/product/1
+
+### 3.3 商品搜索
+GET {{baseUrl}}/api/product/search?keyword=商品
+
+### 3.4 品牌列表
+GET {{baseUrl}}/api/brand/list
+
+### 3.5 分类列表
+GET {{baseUrl}}/api/category/list
+
+
+###############################################
+# 4. SKU管理模块（第三周新增）
+###############################################
+
+### 4.1 获取商品SKU列表
+GET {{baseUrl}}/api/sku/product/1
+
+### 4.2 SKU详情
+GET {{baseUrl}}/api/sku/1
+
+### 4.3 创建SKU
+POST {{baseUrl}}/api/sku
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "skuName": "红色-大号",
+  "price": 99.00,
+  "stock": 100,
+  "specs": "颜色:红色;尺寸:L"
+}
+
+### 4.4 更新SKU库存
+PUT {{baseUrl}}/api/sku/1/stock?stock=200
+
+### 4.5 删除SKU
+DELETE {{baseUrl}}/api/sku/1
+
+
+###############################################
+# 5. 购物车模块
+###############################################
+
+### 5.1 添加到购物车
+POST {{baseUrl}}/api/cart/add
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### 5.2 查询购物车列表
+GET {{baseUrl}}/api/cart/list
+
+### 5.3 更新购物车数量
+PUT {{baseUrl}}/api/cart/update
+Content-Type: application/json
+
+{
+  "id": 1,
+  "quantity": 3
+}
+
+### 5.4 更新选中状态
+PUT {{baseUrl}}/api/cart/select
+Content-Type: application/json
+
+{
+  "ids": [1, 2],
+  "selected": 1
+}
+
+### 5.5 删除购物车商品
+DELETE {{baseUrl}}/api/cart/remove
+Content-Type: application/json
+
+{
+  "ids": [1, 2]
+}
+
+### 5.6 清空购物车
+DELETE {{baseUrl}}/api/cart/clear
+
+
+###############################################
+# 6. 订单管理模块（管理端）
+###############################################
+
+### 6.1 订单列表（分页）
+GET {{baseUrl}}/api/order/list?current=1&size=10
+
+### 6.2 订单详情
+GET {{baseUrl}}/api/order/1
+
+### 6.3 更新订单状态
+POST {{baseUrl}}/api/order/1/status
+Content-Type: application/json
+
+{
+  "status": 2
+}
+
+### 6.4 发货
+POST {{baseUrl}}/api/order/1/deliver
+Content-Type: application/json
+
+{
+  "expressCompany": "顺丰速运",
+  "expressNo": "SF1234567890"
+}
+
+### 6.5 完成订单
+POST {{baseUrl}}/api/order/1/complete
+
+### 6.6 订单统计
+GET {{baseUrl}}/api/order/statistics
+
+
+###############################################
+# 7. 订单管理模块（用户端）
+###############################################
+
+### 7.1 创建订单
+POST {{baseUrl}}/api/order/create
+Content-Type: application/json
+
+{
+  "addressId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "skuId": 1,
+      "quantity": 2,
+      "price": 99.00
+    }
+  ],
+  "couponId": 1,
+  "remark": "尽快发货"
+}
+
+### 7.2 我的订单列表
+GET {{baseUrl}}/api/order/my?status=1
+
+### 7.3 订单详情（含订单项）
+GET {{baseUrl}}/api/order/1/detail
+
+### 7.4 取消订单
+PUT {{baseUrl}}/api/order/1/cancel?reason=不想要了
+
+### 7.5 确认收货
+PUT {{baseUrl}}/api/order/1/confirm
+
+
+###############################################
+# 8. 支付模块
+###############################################
+
+### 8.1 创建支付
+POST {{baseUrl}}/api/payment/create
+Content-Type: application/json
+
+{
+  "orderNo": "ORDER123456",
+  "payType": 1
+}
+
+### 8.2 支付回调（模拟）
+POST {{baseUrl}}/api/payment/notify
+Content-Type: application/json
+
+{
+  "orderNo": "ORDER123456",
+  "payStatus": 1
+}
+
+
+###############################################
+# 9. 退款模块
+###############################################
+
+### 9.1 申请退款
+POST {{baseUrl}}/api/refund/apply
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "reason": "商品质量问题",
+  "amount": 99.00,
+  "images": ["https://example.com/image1.jpg"]
+}
+
+
+###############################################
+# 10. 优惠券模块
+###############################################
+
+### 10.1 优惠券列表
+GET {{baseUrl}}/api/coupon/list
+
+### 10.2 可用优惠券
+GET {{baseUrl}}/api/coupon/available?amount=100
+
+### 10.3 领取优惠券
+POST {{baseUrl}}/api/coupon/receive/1
+
+### 10.4 我的优惠券
+GET {{baseUrl}}/api/user-coupon/list?status=1
+
+
+###############################################
+# 11. 积分模块（第三周新增）
+###############################################
+
+### 11.1 查询积分余额
+GET {{baseUrl}}/api/points/balance/{{userId}}
+
+### 11.2 积分明细
+GET {{baseUrl}}/api/points/history/{{userId}}?current=1&size=10
+
+### 11.3 增加积分
+POST {{baseUrl}}/api/points/add
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "points": 100,
+  "type": 1,
+  "remark": "签到奖励"
+}
+
+### 11.4 消费积分
+POST {{baseUrl}}/api/points/consume
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "points": 50,
+  "type": 2,
+  "remark": "积分兑换"
+}
+
+### 11.5 积分统计
+GET {{baseUrl}}/api/points/statistics/{{userId}}
+
+
+###############################################
+# 12. 签到模块（第三周新增）
+###############################################
+
+### 12.1 每日签到
+POST {{baseUrl}}/api/signin/{{userId}}
+
+### 12.2 签到记录
+GET {{baseUrl}}/api/signin/history/{{userId}}?month=2024-11
+
+### 12.3 签到统计
+GET {{baseUrl}}/api/signin/statistics/{{userId}}
+
+
+###############################################
+# 13. 会员升级模块（第三周新增）
+###############################################
+
+### 13.1 检查升级资格
+GET {{baseUrl}}/api/member/upgrade/check/{{userId}}
+
+### 13.2 手动升级会员
+POST {{baseUrl}}/api/member/upgrade/manual
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "targetLevel": 2,
+  "remark": "手动升级"
+}
+
+### 13.3 自动升级
+POST {{baseUrl}}/api/member/upgrade/auto/{{userId}}
+
+### 13.4 升级记录
+GET {{baseUrl}}/api/member/upgrade/history/{{userId}}?current=1&size=10
+
+### 13.5 会员等级列表
+GET {{baseUrl}}/api/member/level/list
+
+
+###############################################
+# 14. 轮播广告模块
+###############################################
+
+### 14.1 广告列表
+GET {{baseUrl}}/api/banner/list
+
+### 14.2 活动广告
+GET {{baseUrl}}/api/banner/active
+
+### 14.3 创建广告
+POST {{baseUrl}}/api/banner
+Content-Type: application/json
+
+{
+  "title": "双十一大促",
+  "imageUrl": "https://example.com/banner.jpg",
+  "linkUrl": "/pages/promotion/index",
+  "sortOrder": 1,
+  "status": 1
+}
+
+### 14.4 更新广告状态
+PUT {{baseUrl}}/api/banner/1/status?status=1
+
+### 14.5 更新排序
+PUT {{baseUrl}}/api/banner/1/sort?sortOrder=10
+
+### 14.6 删除广告
+DELETE {{baseUrl}}/api/banner/1
+
+
+###############################################
+# 15. 用户地址模块
+###############################################
+
+### 15.1 地址列表
+GET {{baseUrl}}/api/address/list
+
+### 15.2 添加地址
+POST {{baseUrl}}/api/address
+Content-Type: application/json
+
+{
+  "receiverName": "张三",
+  "receiverPhone": "13800138000",
+  "province": "广东省",
+  "city": "深圳市",
+  "district": "南山区",
+  "detailAddress": "科技园xx路xx号",
+  "isDefault": 1
+}
+
+### 15.3 设置默认地址
+PUT {{baseUrl}}/api/address/1/default
+
+### 15.4 删除地址
+DELETE {{baseUrl}}/api/address/1
+
+
+###############################################
+# 16. 导航模块
+###############################################
+
+### 16.1 导航列表
+GET {{baseUrl}}/api/navigation/list
+
+### 16.2 活动导航
+GET {{baseUrl}}/api/navigation/active
+
+
+###############################################
+# 17. 统计模块
+###############################################
+
+### 17.1 仪表盘概览
+GET {{baseUrl}}/api/dashboard/overview
+
+### 17.2 销售统计
+GET {{baseUrl}}/api/statistics/sales?startDate=2024-01-01&endDate=2024-12-31
+
+### 17.3 用户统计
+GET {{baseUrl}}/api/statistics/users
+
+
+###############################################
+# 18. 上传模块
+###############################################
+
+### 18.1 上传图片
+# POST {{baseUrl}}/api/upload/image
+# Content-Type: multipart/form-data
+# 
+# file=@/path/to/image.jpg
+
+
+###############################################
+# 19. 小程序配置
+###############################################
+
+### 19.1 小程序首页数据
+GET {{baseUrl}}/api/mini/home
+
+### 19.2 小程序配置
+GET {{baseUrl}}/api/mini/config
+
+
+###############################################
+# 测试说明
+###############################################
+# 
+# 1. 修改顶部的 @baseUrl、@userId、@token 变量
+# 2. 某些接口需要先登录获取token
+# 3. 某些接口需要先创建测试数据（如商品、订单等）
+# 4. DELETE操作请谨慎，建议在测试环境执行
+# 5. 文件上传接口需要手动测试
+# 
+###############################################

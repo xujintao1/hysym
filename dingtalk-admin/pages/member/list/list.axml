@@ -1,0 +1,35 @@
+<!-- 会员列表页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="search-bar">
+    <view class="search-wrap">
+      <input class="search-input" placeholder="搜索会员昵称/手机号" value="{{keyword}}" onInput="onSearchInput" onConfirm="onSearch" />
+      <text class="search-btn" onTap="onSearch">搜索</text>
+    </view>
+  </view>
+
+  <scroll-view class="member-list" scroll-y onScrollToLower="loadMore">
+    <view class="member-card" a:for="{{memberList}}" a:key="id" onTap="viewDetail" data-id="{{item.id}}">
+      <image class="member-avatar" src="{{item.avatar || 'https://via.placeholder.com/60x60/e0e0e0/666666?text=头像'}}" mode="aspectFill" />
+      <view class="member-info">
+        <view class="member-name">
+          <text class="name">{{item.nickname || '用户' + item.id}}</text>
+          <text class="level-tag level-{{item.level}}">{{item.levelName || 'Lv' + item.level}}</text>
+        </view>
+        <text class="member-phone">{{item.phone || '未绑定手机'}}</text>
+        <view class="member-stats">
+          <text class="stat-item">消费 ¥{{fmt.formatMoney(item.totalConsumption)}}</text>
+          <text class="stat-item">积分 {{item.points || 0}}</text>
+        </view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && memberList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && memberList.length === 0}}">
+      <text class="empty-icon">👥</text>
+      <text class="empty-text">暂无会员数据</text>
+    </view>
+  </scroll-view>
+</view>

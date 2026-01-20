@@ -1,0 +1,97 @@
+<!-- 财务概览页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <!-- 时间选择器 -->
+  <view class="period-selector">
+    <view 
+      class="period-item {{currentPeriod === item.value ? 'active' : ''}}"
+      a:for="{{periodList}}"
+      a:key="value"
+      onTap="onPeriodChange"
+      data-value="{{item.value}}"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <!-- 核心指标 -->
+  <view class="stat-cards">
+    <view class="stat-card blue">
+      <view class="stat-icon">💰</view>
+      <view class="stat-info">
+        <view class="stat-value">¥{{fmt.formatMoney(overview.totalAmount)}}</view>
+        <view class="stat-label">总销售额</view>
+      </view>
+    </view>
+    <view class="stat-card orange">
+      <view class="stat-icon">📦</view>
+      <view class="stat-info">
+        <view class="stat-value">{{overview.orderCount}}</view>
+        <view class="stat-label">订单数</view>
+      </view>
+    </view>
+    <view class="stat-card green">
+      <view class="stat-icon">💳</view>
+      <view class="stat-info">
+        <view class="stat-value">¥{{fmt.formatMoney(overview.cardPayAmount)}}</view>
+        <view class="stat-label">会员卡支付</view>
+      </view>
+    </view>
+    <view class="stat-card purple">
+      <view class="stat-icon">📱</view>
+      <view class="stat-info">
+        <view class="stat-value">¥{{fmt.formatMoney(overview.onlinePayAmount)}}</view>
+        <view class="stat-label">在线支付</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="card">
+    <view class="card-title">财务明细</view>
+    <view class="menu-list">
+      <view class="menu-item" onTap="navigateTo" data-url="/pages/finance/online/online">
+        <view class="menu-icon blue">📋</view>
+        <view class="menu-content">
+          <text class="menu-title">线上订单收入</text>
+          <text class="menu-desc">查看线上订单支付明细</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" onTap="navigateTo" data-url="/pages/finance/offline/offline">
+        <view class="menu-icon orange">🏪</view>
+        <view class="menu-content">
+          <text class="menu-title">线下收银流水</text>
+          <text class="menu-desc">查看门店收银台交易记录</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" onTap="navigateTo" data-url="/pages/finance/shop-revenue/shop-revenue">
+        <view class="menu-icon green">📊</view>
+        <view class="menu-content">
+          <text class="menu-title">店铺营业额</text>
+          <text class="menu-desc">查看各店铺销售排行</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 店铺排行 -->
+  <view class="card" a:if="{{shopList.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">店铺营业额排行</text>
+      <text class="card-more" onTap="navigateTo" data-url="/pages/finance/shop-revenue/shop-revenue">查看全部</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-item" a:for="{{shopList}}" a:key="shopId" a:for-index="index">
+        <view class="rank-num {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+        <view class="rank-info">
+          <text class="rank-name">{{item.shopName}}</text>
+          <text class="rank-count">{{item.orderCount}}笔订单</text>
+        </view>
+        <text class="rank-amount">¥{{fmt.formatMoney(item.actualAmount)}}</text>
+      </view>
+    </view>
+  </view>
+</view>

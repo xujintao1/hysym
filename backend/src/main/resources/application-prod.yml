@@ -1,0 +1,93 @@
+server:
+  port: 7301
+
+spring:
+  application:
+    name: mall-member-admin
+  
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3308/mall_member?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      auto-commit: true
+      idle-timeout: 30000
+      pool-name: MallMemberHikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:7302}
+      database: 0
+      password: ${SPRING_REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-wait: -1ms
+          max-idle: 10
+          min-idle: 0
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+  global-config:
+    db-config:
+      id-type: AUTO
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# Swagger配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:mallmember2024secretkeymustbe32characters}
+  expiration: ${JWT_EXPIRATION:604800000}
+
+# 微信小程序配置
+wx:
+  miniapp:
+    appid: ${WX_APPID:wx1f27b7c2dafe6228}
+    secret: ${WX_SECRET:e748028d5fbf5580b827269a4c3ca7dc}
+  # 微信支付配置
+  pay:
+    appId: ${WX_PAY_APPID:wx1f27b7c2dafe6228}
+    mchId: ${WX_PAY_MCHID:1103778572}
+    mchKey: ${WX_PAY_MCHKEY:anhuizhonghengshangmaocheng12345}
+    notifyUrl: https://hy.ahzhongheng.com/api/payment/notify
+    refundNotifyUrl: https://hy.ahzhongheng.com/api/refund/notify
+    keyPath: classpath:cert/apiclient_cert.p12
+    enableRealRefund: ${WX_PAY_ENABLE_REAL_REFUND:true}
+
+# 日志配置
+logging:
+  level:
+    com.mallmember: info
+    org.springframework.security: warn
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /app/logs/mall-member-admin.log

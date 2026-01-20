@@ -1,0 +1,131 @@
+<!-- 首页 - 数据概览 -->
+<import-sjs name="fmt" from="../../utils/format.sjs"/>
+<view class="page-container">
+  <!-- 顶部信息 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="greeting">{{greeting}}</text>
+      <text class="username">{{userInfo.nickname || '管理员'}}</text>
+    </view>
+    <view class="header-right" onTap="onScanTap">
+      <image class="scan-icon" src="/assets/icons/scan.png" mode="aspectFit" />
+    </view>
+  </view>
+
+  <!-- 核心数据卡片 -->
+  <view class="stat-section">
+    <view class="stat-grid">
+      <view class="stat-card" onTap="navigateTo" data-url="/pages/finance/overview/overview">
+        <view class="stat-value">¥{{stats.todaySalesText}}</view>
+        <view class="stat-label">今日销售额</view>
+        <view class="stat-trend {{stats.salesGrowth >= 0 ? 'up' : 'down'}}">
+          <text>{{stats.salesGrowth >= 0 ? '↑' : '↓'}} {{fmt.abs(stats.salesGrowth)}}%</text>
+        </view>
+      </view>
+      <view class="stat-card orange" onTap="navigateTo" data-url="/pages/order/list/list">
+        <view class="stat-value">{{stats.todayOrders}}</view>
+        <view class="stat-label">今日订单</view>
+        <view class="stat-trend {{stats.orderGrowth >= 0 ? 'up' : 'down'}}">
+          <text>{{stats.orderGrowth >= 0 ? '↑' : '↓'}} {{fmt.abs(stats.orderGrowth)}}%</text>
+        </view>
+      </view>
+      <view class="stat-card green" onTap="navigateTo" data-url="/pages/member/list/list">
+        <view class="stat-value">{{stats.todayMembers}}</view>
+        <view class="stat-label">新增会员</view>
+        <view class="stat-trend up" a:if="{{stats.memberGrowth > 0}}">
+          <text>+{{stats.memberGrowth}}</text>
+        </view>
+      </view>
+      <view class="stat-card purple">
+        <view class="stat-value">{{stats.activeUsers}}</view>
+        <view class="stat-label">活跃用户</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待办事项 -->
+  <view class="card" a:if="{{todoList.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">待办事项</text>
+      <text class="card-more" onTap="refreshTodo">刷新</text>
+    </view>
+    <view class="todo-list">
+      <view 
+        class="todo-item" 
+        a:for="{{todoList}}" 
+        a:key="type"
+        onTap="onTodoTap"
+        data-type="{{item.type}}"
+        data-url="{{item.url}}"
+      >
+        <image class="todo-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view class="todo-content">
+          <text class="todo-title">{{item.title}}</text>
+        </view>
+        <text class="todo-count">{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">快捷入口</text>
+    </view>
+    <view class="quick-grid">
+      <view class="quick-entry" onTap="onScanTap">
+        <image class="quick-entry-icon" src="/assets/icons/scan-code.png" mode="aspectFit" />
+        <text class="quick-entry-text">扫码核销</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/order/list/list?status=2">
+        <image class="quick-entry-icon" src="/assets/icons/ship.png" mode="aspectFit" />
+        <text class="quick-entry-text">待发货</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/order/refund/refund">
+        <image class="quick-entry-icon" src="/assets/icons/refund.png" mode="aspectFit" />
+        <text class="quick-entry-text">退款处理</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/shop/audit/audit">
+        <image class="quick-entry-icon" src="/assets/icons/audit.png" mode="aspectFit" />
+        <text class="quick-entry-text">入驻审核</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/member/card/card">
+        <image class="quick-entry-icon" src="/assets/icons/member-card.png" mode="aspectFit" />
+        <text class="quick-entry-text">会员卡</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/product/list/list">
+        <image class="quick-entry-icon" src="/assets/icons/product.png" mode="aspectFit" />
+        <text class="quick-entry-text">商品管理</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/marketing/coupon/coupon">
+        <image class="quick-entry-icon" src="/assets/icons/coupon.png" mode="aspectFit" />
+        <text class="quick-entry-text">优惠券</text>
+      </view>
+      <view class="quick-entry" onTap="navigateTo" data-url="/pages/finance/shop-revenue/shop-revenue">
+        <image class="quick-entry-icon" src="/assets/icons/revenue.png" mode="aspectFit" />
+        <text class="quick-entry-text">营业额</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日销售排行 -->
+  <view class="card" a:if="{{topShops.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">店铺销售排行</text>
+      <text class="card-more" onTap="navigateTo" data-url="/pages/finance/shop-revenue/shop-revenue">查看更多</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-item" a:for="{{topShops}}" a:key="shopId">
+        <view class="rank-num {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+        <view class="rank-content">
+          <text class="rank-name">{{item.shopName}}</text>
+          <text class="rank-desc">订单{{item.orderCount}}笔</text>
+        </view>
+        <text class="rank-value">¥{{fmt.formatMoney(item.sales)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view style="height: 120rpx;"></view>
+</view>

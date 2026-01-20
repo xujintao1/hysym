@@ -1,0 +1,26 @@
+-- 商户入驻申请表
+CREATE TABLE IF NOT EXISTS `shop_apply` (
+    `id` BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '申请ID',
+    `user_id` BIGINT NOT NULL COMMENT '申请用户ID',
+    `shop_name` VARCHAR(100) NOT NULL COMMENT '店铺名称',
+    `category` VARCHAR(50) COMMENT '店铺分类',
+    `category_id` INT COMMENT '分类ID',
+    `location` VARCHAR(200) COMMENT '店铺位置',
+    `phone` VARCHAR(20) COMMENT '联系电话',
+    `business_hours` VARCHAR(100) COMMENT '营业时间',
+    `description` VARCHAR(500) COMMENT '店铺简介',
+    `business_license` VARCHAR(500) COMMENT '营业执照图片URL',
+    `storefront_image` VARCHAR(500) COMMENT '门头照片URL',
+    `contact_name` VARCHAR(50) COMMENT '负责人姓名',
+    `id_card` VARCHAR(20) COMMENT '身份证号',
+    `status` TINYINT DEFAULT 0 COMMENT '申请状态：0-待审核 1-已通过 2-已拒绝',
+    `reject_reason` VARCHAR(500) COMMENT '拒绝原因',
+    `audit_user_id` BIGINT COMMENT '审核人ID',
+    `audit_time` DATETIME COMMENT '审核时间',
+    `shop_id` BIGINT COMMENT '创建的店铺ID（审核通过后）',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商户入驻申请表';

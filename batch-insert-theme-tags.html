@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量插入潮玩二次元标签</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .config-section {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .data-preview {
+            background: #1a202c;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .status-message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #38a169;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .status-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #3182ce;
+        }
+
+        .tag-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .tag-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .tag-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tag-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .tag-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .tag-details {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 批量插入潮玩二次元标签</h1>
+        <p class="subtitle">快速为首页潮玩区域添加测试数据</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalTags">5</div>
+                <div class="stat-label">标签总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="insertedCount">0</div>
+                <div class="stat-label">已插入</div>
+            </div>
+        </div>
+
+        <div class="config-section">
+            <h3 style="margin-bottom: 20px; color: #2d3748;">⚙️ API配置</h3>
+            <div class="form-group">
+                <label for="apiUrl">后端API地址</label>
+                <input type="text" id="apiUrl" value="http://localhost:8080/api/theme-tags" placeholder="输入后端API地址">
+            </div>
+            <div class="form-group">
+                <label for="section">区域类型</label>
+                <select id="section">
+                    <option value="anime">anime - 潮玩二次元</option>
+                    <option value="lifestyle">lifestyle - 生活服务</option>
+                    <option value="food">food - 美食</option>
+                </select>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 20px; color: #2d3748;">📋 标签数据预览</h3>
+        <div id="tagsList"></div>
+
+        <h3 style="margin-bottom: 15px; color: #2d3748; margin-top: 30px;">📝 JSON数据</h3>
+        <div class="data-preview" id="dataPreview"></div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="batchInsert()">
+                <span>🚀</span>
+                <span>批量插入数据</span>
+            </button>
+            <button class="btn-secondary" onclick="testConnection()">
+                <span>🔍</span>
+                <span>测试连接</span>
+            </button>
+            <button class="btn-secondary" onclick="refreshData()">
+                <span>🔄</span>
+                <span>刷新数据</span>
+            </button>
+        </div>
+
+        <div class="progress-bar" style="margin-top: 20px; display: none;" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+
+    <script>
+        // 潮玩二次元标签数据
+        const themeTags = [
+            {
+                tagName: '次元小站',
+                tagType: 'anime_station',
+                iconUrl: '/images/anime-tag1.png',
+                categoryId: 100,
+                keywords: '动漫,二次元,手办,模型',
+                linkType: 'category',
+                linkUrl: '/pages/category/detail?type=anime',
+                sortOrder: 5,
+                status: 1,
+                section: 'anime'
+            },
+            {
+                tagName: '美瞳次元站',
+                tagType: 'beauty_lens',
+                iconUrl: '/images/anime-tag2.png',
+                categoryId: 61,
+                keywords: '美瞳,隐形眼镜,彩瞳',
+                linkType: 'category',
+                linkUrl: '/pages/category/detail?type=beauty',
+                sortOrder: 4,
+                status: 1,
+                section: 'anime'
+            },
+            {
+                tagName: '厨门美妆站',
+                tagType: 'makeup_station',
+                iconUrl: '/images/anime-tag3.png',
+                categoryId: 61,
+                keywords: '美妆,化妆品,彩妆',
+                linkType: 'category',
+                linkUrl: '/pages/category/detail?type=beauty',
+                sortOrder: 3,
+                status: 1,
+                section: 'anime'
+            },
+            {
+                tagName: '幻门次元站',
+                tagType: 'fantasy_station',
+                iconUrl: '/images/anime-tag4.png',
+                categoryId: 100,
+                keywords: 'JK,制服,Cosplay,汉服',
+                linkType: 'category',
+                linkUrl: '/pages/category/detail?type=fashion',
+                sortOrder: 2,
+                status: 1,
+                section: 'anime'
+            },
+            {
+                tagName: '武汉次元站',
+                tagType: 'wuhan_station',
+                iconUrl: '/images/anime-tag5.png',
+                categoryId: null,
+                keywords: '本地,活动,展会',
+                linkType: 'page',
+                linkUrl: '/pages/local/wuhan',
+                sortOrder: 1,
+                status: 1,
+                section: 'anime'
+            }
+        ];
+
+        // 初始化页面
+        function init() {
+            renderTagsList();
+            updateDataPreview();
+        }
+
+        // 渲染标签列表
+        function renderTagsList() {
+            const container = document.getElementById('tagsList');
+            container.innerHTML = themeTags.map((tag, index) => `
+                <div class="tag-item">
+                    <div class="tag-header">
+                        <div class="tag-name">${index + 1}. ${tag.tagName}</div>
+                        <div class="tag-badge">${tag.tagType}</div>
+                    </div>
+                    <div class="tag-details">
+                        <div>📍 跳转链接: ${tag.linkUrl}</div>
+                        <div>🏷️ 关键词: ${tag.keywords}</div>
+                        <div>🔢 排序权重: ${tag.sortOrder}</div>
+                        <div>📊 状态: ${tag.status === 1 ? '✅ 启用' : '❌ 禁用'}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 更新数据预览
+        function updateDataPreview() {
+            const section = document.getElementById('section').value;
+            const filteredTags = themeTags.map(tag => ({...tag, section}));
+            const preview = JSON.stringify(filteredTags, null, 2);
+            document.getElementById('dataPreview').textContent = preview;
+            document.getElementById('totalTags').textContent = filteredTags.length;
+        }
+
+        // 显示状态消息
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status-message status-' + type;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // 更新进度条
+        function updateProgress(current, total) {
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            progressBar.style.display = 'block';
+            const percentage = (current / total) * 100;
+            progressFill.style.width = percentage + '%';
+        }
+
+        // 测试连接
+        async function testConnection() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            showStatus('🔍 正在测试连接...', 'info');
+            
+            try {
+                const response = await fetch(`${apiUrl}/list?current=1&size=1`);
+                if (response.ok) {
+                    const data = await response.json();
+                    showStatus(`✅ 连接成功！当前数据库中有 ${data.data?.total || 0} 条标签数据`, 'success');
+                } else {
+                    showStatus(`❌ 连接失败: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ 连接失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 批量插入数据
+        async function batchInsert() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const section = document.getElementById('section').value;
+            
+            if (!confirm(`确定要批量插入 ${themeTags.length} 个标签到 "${section}" 区域吗？`)) {
+                return;
+            }
+
+            showStatus('🚀 开始批量插入...', 'info');
+            let successCount = 0;
+            let failCount = 0;
+
+            for (let i = 0; i < themeTags.length; i++) {
+                const tag = {...themeTags[i], section};
+                updateProgress(i + 1, themeTags.length);
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(tag)
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok && result.code === 200) {
+                        successCount++;
+                        console.log(`✅ 插入成功: ${tag.tagName}`);
+                    } else {
+                        failCount++;
+                        console.error(`❌ 插入失败: ${tag.tagName}`, result.message);
+                    }
+                } catch (error) {
+                    failCount++;
+                    console.error(`❌ 请求失败: ${tag.tagName}`, error);
+                }
+
+                document.getElementById('insertedCount').textContent = successCount;
+                
+                // 添加延迟避免请求过快
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            if (failCount === 0) {
+                showStatus(`🎉 批量插入完成！成功插入 ${successCount} 条数据`, 'success');
+            } else {
+                showStatus(`⚠️ 批量插入完成！成功 ${successCount} 条，失败 ${failCount} 条`, 'error');
+            }
+
+            setTimeout(() => {
+                document.getElementById('progressBar').style.display = 'none';
+            }, 2000);
+        }
+
+        // 刷新数据
+        function refreshData() {
+            updateDataPreview();
+            document.getElementById('insertedCount').textContent = '0';
+            showStatus('✅ 数据已刷新', 'success');
+        }
+
+        // 监听区域选择变化
+        document.getElementById('section').addEventListener('change', updateDataPreview);
+
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>

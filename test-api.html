@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试新人福利API</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4A90E2;
+            padding-bottom: 10px;
+        }
+        .card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #4A90E2;
+        }
+        .info {
+            margin: 5px 0;
+            color: #666;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            background: #52c41a;
+            color: white;
+        }
+        button {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #357ABD;
+        }
+        .error {
+            color: red;
+            padding: 10px;
+            background: #fee;
+            border-radius: 4px;
+        }
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 新人福利礼包API测试</h1>
+        
+        <button onclick="testAPI()">测试 GET /api/newbie-package/active</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>加载中...</p>';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/newbie-package/active');
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    let html = '<h2>✅ API调用成功</h2>';
+                    html += `<p>共获取到 <strong>${data.data.length}</strong> 个礼包</p>`;
+                    
+                    data.data.forEach((pkg, index) => {
+                        html += `
+                            <div class="card">
+                                <h3>${index + 1}. ${pkg.name || '(无标题)'}</h3>
+                                <div class="info">📝 描述：${pkg.description || '(无描述)'}</div>
+                                <div class="info">🎫 优惠券：${pkg.couponIds}</div>
+                                <div class="info">⏰ 有效期：${pkg.validDays} 天</div>
+                                <div class="info">📊 已领取：${pkg.receiveCount} 次</div>
+                                <div class="info">💰 已使用：${pkg.useCount} 次</div>
+                                <div class="info">状态：<span class="status">${pkg.status === 1 ? '启用' : '禁用'}</span></div>
+                            </div>
+                        `;
+                    });
+                    
+                    resultDiv.innerHTML = html;
+                    
+                    // 检查中文是否正确
+                    const hasChineseContent = data.data.some(pkg => 
+                        /[\u4e00-\u9fa5]/.test(pkg.name) || /[\u4e00-\u9fa5]/.test(pkg.description)
+                    );
+                    
+                    if (!hasChineseContent) {
+                        resultDiv.innerHTML += '<div class="error">⚠️ 警告：数据中没有检测到中文字符！</div>';
+                    } else {
+                        resultDiv.innerHTML += '<div style="color: green; padding: 10px; background: #f6ffed; border-radius: 4px; margin-top: 10px;">✅ 中文显示正常！</div>';
+                    }
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ 错误：${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 请求失败：${error.message}</div>`;
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.onload = () => {
+            testAPI();
+        };
+    </script>
+</body>
+</html>

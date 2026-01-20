@@ -1,0 +1,38 @@
+<!-- 店铺营业额页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="filter-bar">
+    <picker mode="date" value="{{startDate}}" onChange="onStartDateChange"><view class="date-picker">{{startDate || '开始日期'}}</view></picker>
+    <text class="date-sep">至</text>
+    <picker mode="date" value="{{endDate}}" onChange="onEndDateChange"><view class="date-picker">{{endDate || '结束日期'}}</view></picker>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-item"><text class="stat-value">¥{{fmt.formatMoney(totalRevenue)}}</text><text class="stat-label">总营业额</text></view>
+    <view class="stat-item"><text class="stat-value">{{shopCount}}</text><text class="stat-label">店铺数</text></view>
+  </view>
+
+  <scroll-view class="shop-list" scroll-y onScrollToLower="loadMore">
+    <view class="shop-card" a:for="{{shopList}}" a:key="shopId" a:for-index="index">
+      <view class="rank-badge {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+      <view class="shop-info">
+        <view class="shop-name">{{item.shopName}}</view>
+        <view class="shop-stats">
+          <text class="order-count">{{item.orderCount}}笔订单</text>
+          <text class="avg-amount">客单价 ¥{{fmt.formatMoney(item.avgAmount)}}</text>
+        </view>
+      </view>
+      <view class="shop-amount">
+        <text class="amount-value">¥{{fmt.formatMoney(item.actualAmount)}}</text>
+        <text class="amount-label">营业额</text>
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && shopList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && shopList.length === 0}}">
+      <text class="empty-icon">📊</text>
+      <text class="empty-text">暂无店铺数据</text>
+    </view>
+  </scroll-view>
+</view>

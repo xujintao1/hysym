@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mallmember.mapper.GoodPriceMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.mallmember.entity.GoodPrice">
+        <id column="id" property="id" />
+        <result column="product_id" property="productId" />
+        <result column="product_name" property="productName" />
+        <result column="product_image" property="productImage" />
+        <result column="original_price" property="originalPrice" />
+        <result column="current_price" property="currentPrice" />
+        <result column="discount_rate" property="discountRate" />
+        <result column="promotion_type" property="promotionType" />
+        <result column="promotion_label" property="promotionLabel" />
+        <result column="stock" property="stock" />
+        <result column="total_sold" property="totalSold" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="is_recommend" property="isRecommend" />
+        <result column="is_hot" property="isHot" />
+        <result column="is_new" property="isNew" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="status" property="status" />
+        <result column="related_id" property="relatedId" />
+        <result column="related_type" property="relatedType" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="deleted" property="deleted" />
+    </resultMap>
+
+</mapper>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能优惠券生成器 - 基于真实数据</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus/dist/index.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+        #app { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .section { margin-bottom: 40px; }
+        .data-card { cursor: pointer; transition: all 0.3s; }
+        .data-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .data-card.selected { border-color: #409eff; background: #ecf5ff; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1>🎫 智能优惠券生成器</h1>
+                <p>基于后端真实数据自动生成优惠券</p>
+            </div>
+
+            <!-- 步骤1：加载数据 -->
+            <div class="section">
+                <el-card>
+                    <template #header>
+                        <span>📊 步骤1：加载基础数据</span>
+                    </template>
+                    <el-space wrap>
+                        <el-button type="primary" @click="loadAllData" :loading="loading">🔄 加载所有数据</el-button>
+                        <el-button @click="loadBrands" :loading="loadingBrands">🏪 加载品牌</el-button>
+                        <el-button @click="loadCategories" :loading="loadingCategories">🏷️ 加载分类</el-button>
+                    </el-space>
+                    <el-row :gutter="20" style="margin-top: 20px;">
+                        <el-col :span="8">
+                            <el-statistic title="品牌总数" :value="brands.length" />
+                        </el-col>
+                        <el-col :span="8">
+                            <el-statistic title="分类总数" :value="categories.length" />
+                        </el-col>
+                        <el-col :span="8">
+                            <el-statistic title="已选择" :value="selectedItems.length" />
+                        </el-col>
+                    </el-row>
+                </el-card>
+            </div>
+
+            <!-- 步骤2：选择数据源 -->
+            <div class="section">
+                <el-card>
+                    <template #header>
+                        <span>✅ 步骤2：选择要生成优惠券的品牌或分类</span>
+                    </template>
+                    
+                    <h3>品牌列表</h3>
+                    <el-row :gutter="20">
+                        <el-col :span="8" v-for="brand in brands" :key="brand.id">
+                            <el-card class="data-card" :class="{selected: isBrandSelected(brand.id)}" 
+                                     @click="toggleBrand(brand)" shadow="hover">
+                                <template #header>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>{{ brand.name }}</span>
+                                        <el-tag type="info" size="small">品牌</el-tag>
+                                    </div>
+                                </template>
+                                <div>ID: {{ brand.id }}</div>
+                                <div>状态: <el-tag :type="brand.status === 1 ? 'success' : 'danger'" size="small">
+                                    {{ brand.status === 1 ? '启用' : '禁用' }}
+                                </el-tag></div>
+                                <el-checkbox v-model="brand.selected" @change="toggleBrand(brand)" style="margin-top: 10px;">
+                                    生成品牌券
+                                </el-checkbox>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+
+                    <h3 style="margin-top: 30px;">商品分类列表</h3>
+                    <el-row :gutter="20">
+                        <el-col :span="8" v-for="category in categories" :key="category.id">
+                            <el-card class="data-card" :class="{selected: isCategorySelected(category.id)}" 
+                                     @click="toggleCategory(category)" shadow="hover">
+                                <template #header>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>{{ category.name }}</span>
+                                        <el-tag type="warning" size="small">分类</el-tag>
+                                    </div>
+                                </template>
+                                <div>ID: {{ category.id }}</div>
+                                <div v-if="category.parentId">父分类: {{ category.parentId }}</div>
+                                <div v-else>顶级分类</div>
+                                <el-checkbox v-model="category.selected" @change="toggleCategory(category)" style="margin-top: 10px;">
+                                    生成品类券
+                                </el-checkbox>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+                </el-card>
+            </div>
+
+            <!-- 步骤3：配置参数 -->
+            <div class="section">
+                <el-card>
+                    <template #header>
+                        <span>⚙️ 步骤3：配置优惠券参数</span>
+                    </template>
+                    <el-form :model="formData" label-width="120px">
+                        <el-row :gutter="20">
+                            <el-col :span="8">
+                                <el-form-item label="优惠金额">
+                                    <el-input-number v-model="formData.amount" :min="1" :step="10" />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item label="使用门槛">
+                                    <el-input-number v-model="formData.minAmount" :min="0" :step="10" />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item label="发放总量">
+                                    <el-input-number v-model="formData.totalCount" :min="1" />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item label="每人限领">
+                                    <el-input-number v-model="formData.limitPerUser" :min="1" :max="10" />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item label="有效期类型">
+                                    <el-select v-model="formData.validityType">
+                                        <el-option label="相对天数" value="RELATIVE" />
+                                        <el-option label="固定日期" value="FIXED" />
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item label="有效天数" v-if="formData.validityType === 'RELATIVE'">
+                                    <el-input-number v-model="formData.validDays" :min="1" :max="365" />
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                    </el-form>
+
+                    <el-space>
+                        <el-button type="success" @click="generateCoupons" icon="MagicStick">
+                            ✨ 生成优惠券预览
+                        </el-button>
+                        <el-button type="primary" @click="insertCoupons" icon="Upload" :disabled="generatedCoupons.length === 0">
+                            💾 批量插入优惠券
+                        </el-button>
+                    </el-space>
+                </el-card>
+            </div>
+
+            <!-- 预览 -->
+            <div class="section" v-if="generatedCoupons.length > 0">
+                <el-card>
+                    <template #header>
+                        <span>👀 优惠券预览 ({{ generatedCoupons.length }} 张)</span>
+                    </template>
+                    <el-row :gutter="20">
+                        <el-col :span="6" v-for="(coupon, index) in generatedCoupons" :key="index">
+                            <el-card shadow="hover">
+                                <div style="text-align: center;">
+                                    <el-tag :type="coupon.couponCategory === 'BRAND' ? 'primary' : 'warning'">
+                                        {{ coupon.couponCategory === 'BRAND' ? '品牌券' : '品类券' }}
+                                    </el-tag>
+                                    <h3>{{ coupon.name }}</h3>
+                                    <div style="font-size: 32px; color: #e31e24; font-weight: bold;">¥{{ coupon.amount }}</div>
+                                    <div style="margin-top: 10px; font-size: 14px; color: #666;">
+                                        <div>门槛：满{{ coupon.minAmount }}元</div>
+                                        <div>总量：{{ coupon.totalCount }}张</div>
+                                    </div>
+                                </div>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+                </el-card>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        const API_BASE = 'http://localhost:8080/api';
+
+        createApp({
+            data() {
+                return {
+                    loading: false,
+                    loadingBrands: false,
+                    loadingCategories: false,
+                    brands: [],
+                    categories: [],
+                    selectedItems: [],
+                    generatedCoupons: [],
+                    formData: {
+                        amount: 50,
+                        minAmount: 500,
+                        totalCount: 100,
+                        limitPerUser: 1,
+                        validityType: 'RELATIVE',
+                        validDays: 30
+                    }
+                }
+            },
+            methods: {
+                async loadBrands() {
+                    this.loadingBrands = true;
+                    try {
+                        const res = await fetch(`${API_BASE}/brands/list?page=1&size=100`);
+                        const result = await res.json();
+                        if (result.code === 200) {
+                            // 品牌API返回的数据结构不同，需要适配
+                            const brandData = result.data.records || result.data.list || [];
+                            this.brands = brandData.map(b => ({...b, selected: false}));
+                            ElementPlus.ElMessage.success(`加载了 ${this.brands.length} 个品牌`);
+                        }
+                    } catch (error) {
+                        ElementPlus.ElMessage.error('加载品牌失败：' + error.message);
+                        console.error(error);
+                    }
+                    this.loadingBrands = false;
+                },
+                async loadCategories() {
+                    this.loadingCategories = true;
+                    try {
+                        const res = await fetch(`${API_BASE}/category/list?current=1&size=100`);
+                        const result = await res.json();
+                        if (result.code === 200) {
+                            this.categories = result.data.records.map(c => ({...c, selected: false}));
+                            ElementPlus.ElMessage.success(`加载了 ${this.categories.length} 个分类`);
+                        }
+                    } catch (error) {
+                        ElementPlus.ElMessage.error('加载分类失败');
+                    }
+                    this.loadingCategories = false;
+                },
+                async loadAllData() {
+                    this.loading = true;
+                    await this.loadBrands();
+                    await this.loadCategories();
+                    this.loading = false;
+                },
+                toggleBrand(brand) {
+                    brand.selected = !brand.selected;
+                    this.updateSelected();
+                },
+                toggleCategory(category) {
+                    category.selected = !category.selected;
+                    this.updateSelected();
+                },
+                updateSelected() {
+                    this.selectedItems = [
+                        ...this.brands.filter(b => b.selected),
+                        ...this.categories.filter(c => c.selected)
+                    ];
+                },
+                isBrandSelected(id) {
+                    return this.brands.find(b => b.id === id)?.selected;
+                },
+                isCategorySelected(id) {
+                    return this.categories.find(c => c.id === id)?.selected;
+                },
+                generateCoupons() {
+                    if (this.selectedItems.length === 0) {
+                        ElementPlus.ElMessage.warning('请至少选择一个品牌或分类');
+                        return;
+                    }
+                    
+                    this.generatedCoupons = [];
+                    const params = this.formData;
+
+                    // 生成品牌券
+                    this.brands.filter(b => b.selected).forEach((brand, idx) => {
+                        this.generatedCoupons.push({
+                            name: `【${brand.name}】${params.amount}元券`,
+                            couponCode: `BRAND_${brand.id}_${params.amount}_${Date.now()}`,
+                            couponCategory: 'BRAND',
+                            brandId: brand.id,
+                            brandName: brand.name,
+                            brandLogo: brand.logo || '',
+                            type: 'CASH',
+                            amount: params.amount,
+                            minAmount: params.minAmount,
+                            totalCount: params.totalCount,
+                            limitPerUser: params.limitPerUser,
+                            validityType: params.validityType,
+                            validDays: params.validityType === 'RELATIVE' ? params.validDays : null,
+                            scope: `适用于${brand.name}品牌商品`,
+                            rules: JSON.stringify([
+                                `限${brand.name}品牌商品使用`,
+                                `单笔订单满${params.minAmount}元可用`,
+                                '不可与其他优惠券叠加使用',
+                                params.validityType === 'RELATIVE' ? `领取后${params.validDays}天内有效` : '固定有效期'
+                            ]),
+                            description: `${brand.name}品牌专享`,
+                            priority: 80 - idx,
+                            sortOrder: 10 + idx,
+                            status: 1,
+                            isShown: 1
+                        });
+                    });
+
+                    // 生成品类券
+                    this.categories.filter(c => c.selected).forEach((category, idx) => {
+                        this.generatedCoupons.push({
+                            name: `【${category.name}】${params.amount}元券`,
+                            couponCode: `CAT_${category.id}_${params.amount}_${Date.now()}`,
+                            couponCategory: 'CATEGORY',
+                            categoryId: category.id,
+                            categoryName: category.name,
+                            type: 'CASH',
+                            amount: params.amount,
+                            minAmount: params.minAmount,
+                            totalCount: params.totalCount,
+                            limitPerUser: params.limitPerUser,
+                            validityType: params.validityType,
+                            validDays: params.validityType === 'RELATIVE' ? params.validDays : null,
+                            scope: `适用于${category.name}分类商品`,
+                            rules: JSON.stringify([
+                                `适用于${category.name}分类所有商品`,
+                                `单笔订单满${params.minAmount}元可用`,
+                                '不可与其他优惠券叠加使用',
+                                params.validityType === 'RELATIVE' ? `领取后${params.validDays}天内有效` : '固定有效期'
+                            ]),
+                            description: `${category.name}分类专享`,
+                            priority: 90 - idx,
+                            sortOrder: 1 + idx,
+                            status: 1,
+                            isShown: 1
+                        });
+                    });
+
+                    ElementPlus.ElMessage.success(`生成了 ${this.generatedCoupons.length} 张优惠券`);
+                },
+                async insertCoupons() {
+                    const loading = ElementPlus.ElLoading.service({ text: '正在插入优惠券...' });
+                    let successCount = 0;
+
+                    for (const coupon of this.generatedCoupons) {
+                        try {
+                            const res = await fetch(`${API_BASE}/coupon`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(coupon)
+                            });
+                            const result = await res.json();
+                            if (result.code === 200) successCount++;
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                        } catch (error) {
+                            console.error(error);
+                        }
+                    }
+
+                    loading.close();
+                    ElementPlus.ElMessage.success(`成功插入 ${successCount}/${this.generatedCoupons.length} 张优惠券`);
+                }
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>

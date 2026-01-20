@@ -1,0 +1,44 @@
+<!-- 商品列表页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="search-bar">
+    <input class="search-input" placeholder="搜索商品名称" value="{{keyword}}" onInput="onSearchInput" onConfirm="onSearch" />
+  </view>
+
+  <view class="status-tabs">
+    <view class="tab-item {{currentStatus === '' ? 'active' : ''}}" onTap="onStatusChange" data-status="">全部</view>
+    <view class="tab-item {{currentStatus === '0' ? 'active' : ''}}" onTap="onStatusChange" data-status="0">待审核</view>
+    <view class="tab-item {{currentStatus === '1' ? 'active' : ''}}" onTap="onStatusChange" data-status="1">已上架</view>
+    <view class="tab-item {{currentStatus === '2' ? 'active' : ''}}" onTap="onStatusChange" data-status="2">已下架</view>
+  </view>
+
+  <scroll-view class="product-list" scroll-y onScrollToLower="loadMore">
+    <view class="product-card" a:for="{{productList}}" a:key="id">
+      <image class="product-image" src="{{item.mainImage}}" mode="aspectFill" />
+      <view class="product-info">
+        <text class="product-name">{{item.productName}}</text>
+        <text class="product-shop">{{item.shopName}}</text>
+        <view class="product-price-row">
+          <text class="product-price">¥{{fmt.formatMoney(item.price)}}</text>
+          <text class="product-stock">库存 {{item.stock}}</text>
+        </view>
+        <text class="product-sales">销量 {{item.sales}}</text>
+      </view>
+      <view class="product-actions">
+        <text class="status-tag status-{{item.status}}">{{item.statusName}}</text>
+        <view class="action-btns">
+          <button class="btn-action" a:if="{{item.status === 1}}" onTap="updateStatus" data-id="{{item.id}}" data-status="0">下架</button>
+          <button class="btn-action" a:if="{{item.status === 2}}" onTap="updateStatus" data-id="{{item.id}}" data-status="1">上架</button>
+          <button class="btn-action primary" a:if="{{item.status === 0}}" onTap="auditProduct" data-id="{{item.id}}">审核</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && productList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && productList.length === 0}}">
+      <text class="empty-icon">📦</text>
+      <text class="empty-text">暂无商品数据</text>
+    </view>
+  </scroll-view>
+</view>

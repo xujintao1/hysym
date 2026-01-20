@@ -1,0 +1,96 @@
+name: mall-member-system
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: mall-member-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: mall_member
+      MYSQL_USER: malluser
+      MYSQL_PASSWORD: mallpass
+      MYSQL_TCP_PORT: 3308
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/src/main/resources/db/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    ports:
+      - "3308:3308"
+    networks:
+      - mall-network
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --port=3308 --default-time-zone=+08:00
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: mall-member-redis
+    restart: always
+    ports:
+      - "7302:7302"
+    volumes:
+      - redis_data:/data
+    networks:
+      - mall-network
+    command: redis-server --port 7302 --appendonly yes
+
+  # 后端应用
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mall-member-backend
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3308/mall_member?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 7302
+      SERVER_PORT: 7301
+    ports:
+      - "7301:7301"
+    depends_on:
+      mysql:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - mall-network
+    volumes:
+      - backend_logs:/app/logs
+      - uploads_data:/app/uploads  # 共享uploads目录
+
+  # 前端应用
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mall-member-frontend
+    restart: always
+    ports:
+      - "7300:7300"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - mall-network
+    volumes:
+      - uploads_data:/usr/share/nginx/html/uploads  # 挂载uploads目录
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  backend_logs:
+    driver: local
+  uploads_data:  # 新增共享上传文件volume
+    driver: local
+
+networks:
+  mall-network:
+    driver: bridge

@@ -1,0 +1,126 @@
+┌─────────────────────────────────────────────────────────────────┐
+│                    微信支付参数快速参考                          │
+└─────────────────────────────────────────────────────────────────┘
+
+【必填参数清单】
+====================================================================
+
+1. appId（小程序AppID）
+   ├─ 在哪里找：微信公众平台 → 开发 → 开发设置 → AppID
+   ├─ 格式：wx开头，18位字符
+   └─ 示例：wxf551942fc488fedd
+
+2. mchId（商户号）
+   ├─ 在哪里找：微信商户平台首页右上角
+   ├─ 格式：10位数字
+   └─ 示例：1234567890
+
+3. mchKey（API密钥）
+   ├─ 在哪里找：商户平台 → 账户中心 → API安全 → 设置密钥
+   ├─ 格式：32位字符（a-z, A-Z, 0-9）
+   ├─ 生成方式：openssl rand -hex 16 或使用在线生成器
+   └─ 示例：abcd1234efgh5678ijkl9012mnop3456
+
+4. notifyUrl（支付回调地址）
+   ├─ 格式：https://域名/api/payment/notify
+   ├─ 要求：必须HTTPS，外网可访问
+   └─ 示例：https://yourdomain.com/api/payment/notify
+
+5. keyPath（商户证书）【退款时需要】
+   ├─ 在哪里找：商户平台 → 账户中心 → API安全 → 申请证书
+   ├─ 文件名：apiclient_cert.p12
+   ├─ 放置位置：backend/src/main/resources/cert/
+   └─ 配置值：classpath:cert/apiclient_cert.p12
+
+
+【配置模板】
+====================================================================
+
+wx:
+  miniapp:
+    appid: wxf551942fc488fedd                    # 小程序AppID
+    secret: a13bc1df5570a976e89ca6b67c2dcb32     # 小程序Secret
+  
+  pay:
+    appId: wxf551942fc488fedd                    # ← 填入小程序AppID
+    mchId: 1234567890                            # ← 填入商户号
+    mchKey: abcd1234efgh5678ijkl9012mnop3456     # ← 填入API密钥（32位）
+    notifyUrl: https://yourdomain.com/api/payment/notify        # ← 填入回调地址
+    refundNotifyUrl: https://yourdomain.com/api/refund/notify   # ← 填入退款回调
+    keyPath: classpath:cert/apiclient_cert.p12   # 证书路径
+    enableRealRefund: false                      # 开发环境用false
+
+
+【参数获取步骤】
+====================================================================
+
+步骤1: 登录微信商户平台
+       https://pay.weixin.qq.com
+
+步骤2: 查看商户号（首页右上角）
+       复制10位数字 → 填入 mchId
+
+步骤3: 设置API密钥
+       账户中心 → API安全 → 设置API密钥
+       生成32位随机字符 → 填入 mchKey
+       
+       ⚠️ 密钥一旦设置无法查看，只能重新设置！请保存好！
+
+步骤4: 下载商户证书（可选，退款时需要）
+       账户中心 → API安全 → 申请证书
+       下载 apiclient_cert.p12 → 放到 resources/cert/ 目录
+
+步骤5: 配置回调地址
+       开发配置 → 支付配置 → 配置回调URL
+
+
+【快速测试】
+====================================================================
+
+最小配置（不启用退款）：
+  ✓ appId
+  ✓ mchId  
+  ✓ mchKey
+  ✓ notifyUrl
+  ✓ enableRealRefund: false
+
+测试步骤：
+  1. 启动后端服务
+  2. 小程序创建订单
+  3. 选择微信支付
+  4. 支付0.01元测试
+  5. 检查回调日志
+
+
+【常见问题】
+====================================================================
+
+Q: 没有商户号怎么办？
+A: 访问 https://pay.weixin.qq.com 申请，需要营业执照
+
+Q: 开发环境如何测试HTTPS回调？
+A: 使用内网穿透工具（ngrok/natapp/花生壳）
+
+Q: enableRealRefund 设置false会怎样？
+A: 退款会自动退到用户的会员卡余额，不调用微信退款接口
+
+Q: 证书密码是什么？
+A: 默认密码就是商户号（mchId）
+
+Q: 签名错误怎么办？
+A: 检查mchKey是否正确，确保是32位
+
+
+【联系方式】
+====================================================================
+
+微信支付客服：95017
+商户平台帮助中心：https://kf.qq.com/faq/index.html
+
+
+【文件位置】
+====================================================================
+
+配置文件：backend/src/main/resources/application.yml
+证书目录：backend/src/main/resources/cert/
+详细文档：微信支付接入指南.md

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>批量插入商品分类数据</title>
+  <style>
+    body { font-family: Arial; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px; }
+    .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; }
+    h1 { color: #667eea; text-align: center; margin-bottom: 30px; }
+    .info-box { background: #f0f4ff; border-left: 4px solid #667eea; padding: 20px; margin-bottom: 30px; }
+    input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 8px; }
+    .btn { padding: 15px 30px; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    #result { margin-top: 30px; padding: 20px; border-radius: 10px; display: none; line-height: 1.8; }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏪 批量插入商品分类数据</h1>
+    <div class="info-box">
+      <h3>📋 说明</h3>
+      <p>包含 <strong>16个一级分类</strong>（新增童装），<strong>95+个二级分类</strong>，<strong>380+个三级分类</strong></p>
+      <p>✨ 新增：<strong>童装</strong>分类（男童装、女童装、婴幼儿服装、童鞋、儿童配饰）</p>
+    </div>
+    <input type="text" id="apiUrl" value="http://localhost:8080" placeholder="API地址">
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-primary" onclick="testConnection()" style="flex: 1;">🔍 测试连接</button>
+      <button class="btn btn-primary" onclick="insertCategories()" style="flex: 2;">🚀 开始批量插入</button>
+    </div>
+    <div id="result"></div>
+  </div>
+<script src="category-data.js"></script>
+<script>
+async function testConnection() {
+  const apiUrl = document.getElementById('apiUrl').value;
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+  resultDiv.className = '';
+  resultDiv.innerHTML = '🔍 正在测试连接和API接口...';
+  
+  try {
+    // 尝试创建一个测试分类来验证API
+    const testCategory = {
+      name: '_测试连接_' + Date.now(),
+      parentId: 0,  // 顶级分类用0
+      sortOrder: 999,
+      status: 0  // 0-禁用，1-启用
+    };
+    
+    const response = await fetch(`${apiUrl}/api/category`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(testCategory)
+    });
+    
+    const data = await response.json();
+    console.log('测试响应:', data);
+    
+    if (data.code === 200) {
+      resultDiv.className = 'success';
+      resultDiv.innerHTML = `✅ 连接成功！<br>后端服务正常运行<br>API接口正常<br><br>现在可以点击"开始批量插入"了！`;
+    } else if (data.code === 400 && data.message && data.message.includes('已存在')) {
+      resultDiv.className = 'success';
+      resultDiv.innerHTML = `✅ 连接成功！<br>后端服务正常运行<br><br>⚠️ 提示: ${data.message}<br>数据库中可能已有分类数据`;
+    } else {
+      resultDiv.className = 'error';
+      resultDiv.innerHTML = `⚠️ API返回错误！<br>状态码: ${response.status}<br>消息: ${data.message || '未知错误'}`;
+    }
+  } catch (error) {
+    resultDiv.className = 'error';
+    resultDiv.innerHTML = `❌ 连接失败！<br><br><strong>错误: ${error.message}</strong><br><br>可能原因：<br>1. 后端服务未启动 - 运行 <code>docker ps</code> 检查<br>2. 端口号错误<br>3. CORS跨域限制`;
+    console.error('连接测试失败:', error);
+  }
+}
+
+async function insertCategories() {
+  const apiUrl = document.getElementById('apiUrl').value;
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+  resultDiv.className = '';
+  resultDiv.innerHTML = '开始插入...';
+  
+  let successCount = 0;
+  let errorCount = 0;
+  let errors = [];
+  
+  try {
+    for (const level1 of CATEGORIES) {
+      try {
+        const res1 = await fetch(`${apiUrl}/api/category`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: level1.categoryName,
+            icon: level1.icon || '',  // 添加图标字段
+            parentId: 0,  // 顶级分类用0
+            sortOrder: level1.sortOrder,
+            status: 1  // 1-启用
+          })
+        });
+        
+        if (!res1.ok) {
+          errorCount++;
+          errors.push(`${level1.categoryName}: HTTP ${res1.status} ${res1.statusText}`);
+          console.error('HTTP错误:', res1.status, await res1.text());
+          continue;
+        }
+        
+        const data1 = await res1.json();
+        console.log('一级分类响应:', level1.categoryName, data1);
+        
+        if (data1.code === 200 && data1.data) {
+          successCount++;
+          // data1.data应该直接是数字ID
+          const parentId = typeof data1.data === 'object' ? data1.data.id : data1.data;
+          console.log('获取到的一级分类ID:', parentId);
+          
+          if (level1.children) {
+            for (const level2 of level1.children) {
+              try {
+                const res2 = await fetch(`${apiUrl}/api/category`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    name: level2.categoryName,
+                    icon: level2.icon || '',  // 添加二级分类图标字段
+                    parentId: parentId,
+                    sortOrder: level2.sortOrder,
+                    status: 1
+                  })
+                });
+                const data2 = await res2.json();
+                console.log('二级分类响应:', level2.categoryName, data2);
+                if (data2.code === 200 && data2.data) {
+                  successCount++;
+                  const parent2Id = typeof data2.data === 'object' ? data2.data.id : data2.data;
+                  console.log('获取到的二级分类ID:', parent2Id);
+                  
+                  if (level2.children) {
+                    for (const level3 of level2.children) {
+                      try {
+                        const res3 = await fetch(`${apiUrl}/api/category`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            name: level3.categoryName,
+                            parentId: parent2Id,
+                            sortOrder: level3.sortOrder,
+                            status: 1
+                          })
+                        });
+                        const data3 = await res3.json();
+                        console.log('三级分类响应:', level3.categoryName, data3);
+                        if (data3.code === 200) {
+                          successCount++;
+                        } else {
+                          errorCount++;
+                          errors.push(`${level3.categoryName}: ${data3.message || '插入失败'}`);
+                        }
+                      } catch(e) { 
+                        errorCount++;
+                        errors.push(`${level3.categoryName}: ${e.message}`);
+                      }
+                    }
+                  }
+                } else {
+                  errorCount++;
+                  errors.push(`${level2.categoryName}: ${data2.message || '插入失败'}`);
+                }
+              } catch(e) { 
+                errorCount++; 
+                errors.push(`${level2.categoryName}: ${e.message}`);
+              }
+            }
+          }
+        } else {
+          errorCount++;
+          errors.push(`${level1.categoryName}: ${data1.message || '插入失败'}`);
+        }
+      } catch(e) { 
+        errorCount++; 
+        errors.push(`${level1.categoryName}: ${e.message}`);
+        console.error('插入一级分类错误:', level1.categoryName, e);
+      }
+    }
+    
+    resultDiv.className = errorCount === 0 ? 'success' : (successCount > 0 ? 'success' : 'error');
+    let html = `✅ 插入完成！成功: ${successCount}, 失败: ${errorCount}`;
+    if (errors.length > 0) {
+      html += '<br><br><strong>错误详情：</strong><br>' + errors.slice(0, 10).join('<br>');
+      if (errors.length > 10) html += `<br>... 还有 ${errors.length - 10} 个错误`;
+    }
+    resultDiv.innerHTML = html;
+  } catch(error) {
+    resultDiv.className = 'error';
+    resultDiv.innerHTML = `❌ 插入失败: ${error.message}<br><br>请检查：<br>1. 后端服务是否运行<br>2. API地址是否正确<br>3. 浏览器控制台查看详细错误`;
+    console.error('全局错误:', error);
+  }
+}
+</script>
+</body>
+</html>

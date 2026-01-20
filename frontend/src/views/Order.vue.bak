@@ -1,0 +1,495 @@
+<template>
+  <div class="order-page">
+    <el-card>
+      <!-- 搜索区域 -->
+      <div class="search-section">
+        <el-row :gutter="20">
+          <el-col :span="5">
+            <el-select
+              v-model="searchForm.shopId"
+              placeholder="所属店铺"
+              clearable
+            >
+              <el-option
+                v-for="shop in shopList"
+                :key="shop.id"
+                :label="shop.shopName"
+                :value="shop.id"
+              />
+            </el-select>
+          </el-col>
+          <el-col :span="5">
+            <el-input
+              v-model="searchForm.orderNo"
+              placeholder="请输入订单号"
+              clearable
+            />
+          </el-col>
+          <el-col :span="4">
+            <el-select
+              v-model="searchForm.orderStatus"
+              placeholder="订单状态"
+              clearable
+            >
+              <el-option label="待支付" :value="1" />
+              <el-option label="已支付" :value="2" />
+              <el-option label="已发货" :value="3" />
+              <el-option label="已完成" :value="4" />
+              <el-option label="已取消" :value="5" />
+            </el-select>
+          </el-col>
+          <el-col :span="4">
+            <el-select
+              v-model="searchForm.payStatus"
+              placeholder="支付状态"
+              clearable
+            >
+              <el-option label="未支付" :value="0" />
+              <el-option label="已支付" :value="1" />
+            </el-select>
+          </el-col>
+          <el-col :span="6">
+            <el-button type="primary" @click="handleSearch" icon="Search">
+              搜索
+            </el-button>
+            <el-button @click="handleReset" icon="Refresh">
+              重置
+            </el-button>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- 订单统计卡片 -->
+      <div class="stats-row">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-card class="stats-card">
+              <div class="stats-content">
+                <div class="stats-number">{{ orderStats.totalOrders }}</div>
+                <div class="stats-label">总订单数</div>
+              </div>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card class="stats-card">
+              <div class="stats-content">
+                <div class="stats-number">{{ orderStats.pendingPayOrders }}</div>
+                <div class="stats-label">待支付</div>
+              </div>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card class="stats-card">
+              <div class="stats-content">
+                <div class="stats-number">{{ orderStats.deliveredOrders }}</div>
+                <div class="stats-label">已发货</div>
+              </div>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card class="stats-card">
+              <div class="stats-content">
+                <div class="stats-number">{{ orderStats.finishedOrders }}</div>
+                <div class="stats-label">已完成</div>
+              </div>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- 表格区域 -->
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        stripe
+        style="width: 100%"
+      >
+        <el-table-column prop="orderNo" label="订单号" width="180" />
+        <el-table-column prop="shopName" label="所属店铺" width="150" />
+        <el-table-column prop="userId" label="用户ID" width="80" />
+        <el-table-column prop="totalAmount" label="订单金额" width="120">
+          <template #default="scope">
+            ￥{{ scope.row.totalAmount }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="payAmount" label="实付金额" width="120">
+          <template #default="scope">
+            ￥{{ scope.row.payAmount }}
+          </template>
+        </el-table-column>
+        <el-table-column label="订单状态" width="100">
+          <template #default="scope">
+            <el-tag :type="getOrderStatusType(scope.row.orderStatus)" size="small">
+              {{ getOrderStatusText(scope.row.orderStatus) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="支付状态" width="100">
+          <template #default="scope">
+            <el-tag 
+              :type="scope.row.payStatus === 1 ? 'success' : 'warning'" 
+              size="small"
+            >
+              {{ scope.row.payStatus === 1 ? '已支付' : '未支付' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="receiverName" label="收货人" width="100" />
+        <el-table-column prop="receiverPhone" label="收货电话" width="120" />
+        <el-table-column prop="createTime" label="下单时间" width="160" />
+        <el-table-column label="操作" width="240" fixed="right">
+          <template #default="scope">
+            <el-button size="small" @click="handleViewDetail(scope.row)">
+              详情
+            </el-button>
+            <el-button 
+              v-if="scope.row.orderStatus === 2" 
+              size="small" 
+              type="primary"
+              @click="handleDeliver(scope.row)"
+            >
+              发货
+            </el-button>
+            <el-button 
+              v-if="scope.row.orderStatus === 3" 
+              size="small" 
+              type="success"
+              @click="handleFinish(scope.row)"
+            >
+              完成
+            </el-button>
+            <el-button 
+              v-if="scope.row.orderStatus === 1" 
+              size="small" 
+              type="danger"
+              @click="handleCancel(scope.row)"
+            >
+              取消
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 分页 -->
+      <div class="pagination">
+        <el-pagination
+          v-model:current-page="pagination.current"
+          v-model:page-size="pagination.size"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </el-card>
+
+    <!-- 订单详情对话框 -->
+    <el-dialog
+      v-model="detailVisible"
+      title="订单详情"
+      width="800px"
+    >
+      <div v-if="orderDetail">
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="订单号">{{ orderDetail.orderNo }}</el-descriptions-item>
+          <el-descriptions-item label="用户ID">{{ orderDetail.userId }}</el-descriptions-item>
+          <el-descriptions-item label="订单金额">￥{{ orderDetail.totalAmount }}</el-descriptions-item>
+          <el-descriptions-item label="实付金额">￥{{ orderDetail.payAmount }}</el-descriptions-item>
+          <el-descriptions-item label="运费">￥{{ orderDetail.freight }}</el-descriptions-item>
+          <el-descriptions-item label="优惠金额">￥{{ orderDetail.discountAmount }}</el-descriptions-item>
+          <el-descriptions-item label="收货人">{{ orderDetail.receiverName }}</el-descriptions-item>
+          <el-descriptions-item label="收货电话">{{ orderDetail.receiverPhone }}</el-descriptions-item>
+          <el-descriptions-item label="收货地址" span="2">{{ orderDetail.receiverAddress }}</el-descriptions-item>
+          <el-descriptions-item label="订单备注" span="2">{{ orderDetail.remark || '无' }}</el-descriptions-item>
+        </el-descriptions>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getOrderList, getOrderDetail, updateOrderStatus, cancelOrder, deliverOrder, finishOrder, getOrderStats } from '@/api/order'
+import { getAllShops } from '@/api/shop'
+
+// 响应式数据
+const loading = ref(false)
+const tableData = ref([])
+const detailVisible = ref(false)
+const orderDetail = ref(null)
+const shopList = ref([])
+
+// 订单统计
+const orderStats = ref({
+  totalOrders: 0,
+  pendingPayOrders: 0,
+  deliveredOrders: 0,
+  finishedOrders: 0
+})
+
+// 搜索表单
+const searchForm = reactive({
+  shopId: null,
+  orderNo: '',
+  orderStatus: null,
+  payStatus: null
+})
+
+// 分页数据
+const pagination = reactive({
+  current: 1,
+  size: 10,
+  total: 0
+})
+
+// 获取订单状态类型
+const getOrderStatusType = (status) => {
+  const types = {
+    1: 'warning',  // 待支付
+    2: 'primary',  // 已支付
+    3: 'info',     // 已发货
+    4: 'success',  // 已完成
+    5: 'danger'    // 已取消
+  }
+  return types[status] || ''
+}
+
+// 获取订单状态文本
+const getOrderStatusText = (status) => {
+  const texts = {
+    1: '待支付',
+    2: '已支付',
+    3: '已发货',
+    4: '已完成',
+    5: '已取消'
+  }
+  return texts[status] || '未知'
+}
+
+// 加载店铺列表
+const loadShops = async () => {
+  try {
+    const response = await getAllShops()
+    shopList.value = response || []
+  } catch (error) {
+    console.error('加载店铺列表失败:', error)
+  }
+}
+
+// 加载数据
+const loadData = async () => {
+  loading.value = true
+  try {
+    const params = {
+      current: pagination.current,
+      size: pagination.size,
+      shopId: searchForm.shopId || undefined,
+      orderNo: searchForm.orderNo || undefined,
+      orderStatus: searchForm.orderStatus || undefined,
+      payStatus: searchForm.payStatus || undefined
+    }
+    
+    const response = await getOrderList(params)
+    if (response && response.records) {
+      tableData.value = response.records
+      pagination.total = response.total
+    }
+  } catch (error) {
+    console.error('加载订单数据失败:', error)
+    ElMessage.error('加载数据失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 加载订单统计
+const loadOrderStats = async () => {
+  try {
+    const response = await getOrderStats()
+    if (response) {
+      orderStats.value = {
+        totalOrders: response.totalOrders || 0,
+        pendingPayOrders: response.pendingPayOrders || 0,
+        deliveredOrders: response.deliveredOrders || 0,
+        finishedOrders: response.finishedOrders || 0
+      }
+    }
+  } catch (error) {
+    console.error('加载订单统计失败:', error)
+    ElMessage.error('加载统计数据失败')
+  }
+}
+
+// 搜索
+const handleSearch = () => {
+  pagination.current = 1
+  loadData()
+}
+
+// 重置
+const handleReset = () => {
+  Object.assign(searchForm, {
+    orderNo: '',
+    orderStatus: null,
+    payStatus: null
+  })
+  handleSearch()
+}
+
+// 查看详情
+const handleViewDetail = async (row) => {
+  try {
+    const response = await getOrderDetail(row.id)
+    if (response) {
+      orderDetail.value = response
+      detailVisible.value = true
+    }
+  } catch (error) {
+    console.error('获取订单详情失败:', error)
+    ElMessage.error('获取订单详情失败')
+  }
+}
+
+// 发货
+const handleDeliver = async (row) => {
+  try {
+    await ElMessageBox.confirm('确认发货吗？', '提示', {
+      type: 'warning'
+    })
+    
+    await deliverOrder(row.id)
+    ElMessage.success('发货成功')
+    loadData()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('发货失败:', error)
+      ElMessage.error('发货失败')
+    }
+  }
+}
+
+// 完成订单
+const handleFinish = async (row) => {
+  try {
+    await ElMessageBox.confirm('确认完成订单吗？', '提示', {
+      type: 'warning'
+    })
+    
+    await finishOrder(row.id)
+    ElMessage.success('订单已完成')
+    loadData()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('完成订单失败:', error)
+      ElMessage.error('完成订单失败')
+    }
+  }
+}
+
+// 取消订单
+const handleCancel = async (row) => {
+  try {
+    await ElMessageBox.confirm('确认取消订单吗？', '提示', {
+      type: 'warning'
+    })
+    
+    await cancelOrder(row.id)
+    ElMessage.success('订单已取消')
+    loadData()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('取消订单失败:', error)
+      ElMessage.error('取消订单失败')
+    }
+  }
+}
+
+// 分页变化
+const handleSizeChange = (size) => {
+  pagination.size = size
+  loadData()
+}
+
+const handleCurrentChange = (current) => {
+  pagination.current = current
+  loadData()
+}
+
+onMounted(() => {
+  loadData()
+  loadOrderStats()
+})
+</script>
+
+<style scoped>
+.order-page {
+  padding: 0;
+}
+
+.search-section {
+  margin-bottom: var(--spacing-lg, 20px);
+  padding: var(--spacing-lg, 20px);
+  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e4e7ed;
+}
+
+.stats-row {
+  margin-bottom: var(--spacing-lg, 20px);
+}
+
+.stats-card {
+  text-align: center;
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  border: none;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.stats-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.stats-content {
+  padding: var(--spacing-xl, 24px);
+}
+
+.stats-number {
+  font-size: 36px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: var(--spacing-sm, 12px);
+}
+
+.stats-label {
+  color: var(--text-secondary, #909399);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pagination {
+  margin-top: var(--spacing-lg, 20px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.el-table {
+  margin-top: var(--spacing-md, 16px);
+}
+</style>
+
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadShops()
+  loadData()
+  loadStats()
+})

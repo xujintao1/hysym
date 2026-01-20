@@ -1,0 +1,41 @@
+<!-- 店铺入驻审核页面 -->
+<view class="page-container">
+  <view class="status-tabs">
+    <view class="tab-item {{currentStatus === '' ? 'active' : ''}}" onTap="onStatusChange" data-status="">全部</view>
+    <view class="tab-item {{currentStatus === '0' ? 'active' : ''}}" onTap="onStatusChange" data-status="0">
+      待审核 <text class="badge" a:if="{{pendingCount > 0}}">{{pendingCount}}</text>
+    </view>
+    <view class="tab-item {{currentStatus === '1' ? 'active' : ''}}" onTap="onStatusChange" data-status="1">已通过</view>
+    <view class="tab-item {{currentStatus === '2' ? 'active' : ''}}" onTap="onStatusChange" data-status="2">已拒绝</view>
+  </view>
+
+  <scroll-view class="audit-list" scroll-y onScrollToLower="loadMore">
+    <view class="audit-card" a:for="{{auditList}}" a:key="id">
+      <view class="audit-header">
+        <text class="shop-name">{{item.shopName}}</text>
+        <text class="status status-{{item.status}}">{{item.status === 0 ? '待审核' : item.status === 1 ? '已通过' : '已拒绝'}}</text>
+      </view>
+      <view class="audit-info">
+        <view class="info-row"><text class="label">申请人</text><text class="value">{{item.userName}}</text></view>
+        <view class="info-row"><text class="label">联系电话</text><text class="value">{{item.phone}}</text></view>
+        <view class="info-row"><text class="label">店铺分类</text><text class="value">{{item.categoryName}}</text></view>
+        <view class="info-row"><text class="label">申请时间</text><text class="value">{{item.createTime}}</text></view>
+      </view>
+      <view class="audit-license" a:if="{{item.businessLicense}}" onTap="previewImage" data-url="{{item.businessLicense}}">
+        <text class="license-label">营业执照</text>
+        <image class="license-image" src="{{item.businessLicense}}" mode="aspectFill" />
+      </view>
+      <view class="audit-actions" a:if="{{item.status === 0}}">
+        <button class="btn btn-danger btn-small" onTap="rejectAudit" data-id="{{item.id}}">拒绝</button>
+        <button class="btn btn-primary btn-small" onTap="approveAudit" data-id="{{item.id}}">通过</button>
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && auditList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && auditList.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无审核申请</text>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,54 @@
+<!-- 会员卡管理页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" onTap="switchTab" data-tab="all">全部</view>
+    <view class="tab-item {{currentTab === 'active' ? 'active' : ''}}" onTap="switchTab" data-tab="active">已激活</view>
+    <view class="tab-item {{currentTab === 'inactive' ? 'active' : ''}}" onTap="switchTab" data-tab="inactive">未激活</view>
+  </view>
+
+  <view class="stats-bar">
+    <view class="stats-item">
+      <text class="stats-value">{{stats.totalCards || 0}}</text>
+      <text class="stats-label">总发卡量</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-value">{{stats.activeCards || 0}}</text>
+      <text class="stats-label">已激活</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-value">¥{{fmt.formatMoney(stats.totalBalance)}}</text>
+      <text class="stats-label">总余额</text>
+    </view>
+  </view>
+
+  <scroll-view class="card-list" scroll-y onScrollToLower="loadMore">
+    <view class="card-item" a:for="{{cardList}}" a:key="id">
+      <view class="card-header">
+        <text class="card-no">{{item.cardNo}}</text>
+        <text class="card-status {{item.status === 1 ? 'active' : 'inactive'}}">{{item.status === 1 ? '已激活' : '未激活'}}</text>
+      </view>
+      <view class="card-info">
+        <view class="info-row">
+          <text class="label">持卡人：</text>
+          <text class="value">{{item.memberName || '未绑定'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">余额：</text>
+          <text class="value balance">¥{{fmt.formatMoney(item.balance)}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">有效期：</text>
+          <text class="value">{{item.expireTime || '永久有效'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && cardList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && cardList.length === 0}}">
+      <text class="empty-icon">💳</text>
+      <text class="empty-text">暂无会员卡数据</text>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,52 @@
+<!-- 退款处理页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <!-- 状态Tab -->
+  <view class="status-tabs">
+    <view class="tab-item {{currentStatus === '' ? 'active' : ''}}" onTap="onStatusChange" data-status="">全部</view>
+    <view class="tab-item {{currentStatus === '0' ? 'active' : ''}}" onTap="onStatusChange" data-status="0">
+      待处理 <text class="badge" a:if="{{pendingCount > 0}}">{{pendingCount}}</text>
+    </view>
+    <view class="tab-item {{currentStatus === '1' ? 'active' : ''}}" onTap="onStatusChange" data-status="1">已同意</view>
+    <view class="tab-item {{currentStatus === '2' ? 'active' : ''}}" onTap="onStatusChange" data-status="2">已拒绝</view>
+  </view>
+
+  <!-- 退款列表 -->
+  <scroll-view class="refund-list" scroll-y onScrollToLower="loadMore">
+    <view class="refund-card" a:for="{{refundList}}" a:key="id">
+      <view class="refund-header">
+        <text class="order-no">{{item.orderNo}}</text>
+        <text class="status status-{{item.status}}">{{item.statusName}}</text>
+      </view>
+      <view class="refund-info">
+        <view class="info-row">
+          <text class="label">退款用户</text>
+          <text class="value">{{item.userName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">退款金额</text>
+          <text class="value amount">¥{{fmt.formatMoney(item.refundAmount)}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">退款原因</text>
+          <text class="value">{{item.reason || '未填写'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">申请时间</text>
+          <text class="value">{{item.createTime}}</text>
+        </view>
+      </view>
+      <view class="refund-actions" a:if="{{item.status === 0}}">
+        <button class="btn btn-danger btn-small" onTap="rejectRefund" data-id="{{item.id}}">拒绝</button>
+        <button class="btn btn-primary btn-small" onTap="approveRefund" data-id="{{item.id}}">同意退款</button>
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && refundList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && refundList.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无退款申请</text>
+    </view>
+  </scroll-view>
+</view>

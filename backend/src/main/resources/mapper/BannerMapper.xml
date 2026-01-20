@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mallmember.mapper.BannerMapper">
+
+    <!-- 获取启用状态的轮播广告，按排序排列（过滤已删除的） -->
+    <select id="selectActiveBanners" resultType="com.mallmember.entity.Banner">
+        SELECT * FROM banner
+        WHERE status = 1
+        AND (deleted IS NULL OR deleted = 0)
+        AND (start_time IS NULL OR start_time &lt;= NOW())
+        AND (end_time IS NULL OR end_time &gt;= NOW())
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+
+    <!-- 更新广告状态 -->
+    <update id="updateStatus">
+        UPDATE banner
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新排序值 -->
+    <update id="updateSortOrder">
+        UPDATE banner
+        SET sort_order = #{sortOrder}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

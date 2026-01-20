@@ -1,0 +1,52 @@
+<!-- 优惠券管理页面 -->
+<view class="page-container">
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" onTap="switchTab" data-tab="all">全部</view>
+    <view class="tab-item {{currentTab === 'active' ? 'active' : ''}}" onTap="switchTab" data-tab="active">进行中</view>
+    <view class="tab-item {{currentTab === 'expired' ? 'active' : ''}}" onTap="switchTab" data-tab="expired">已过期</view>
+  </view>
+
+  <view class="stats-bar">
+    <view class="stats-item">
+      <text class="stats-value">{{stats.totalCount || 0}}</text>
+      <text class="stats-label">总优惠券</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-value">{{stats.receivedCount || 0}}</text>
+      <text class="stats-label">已领取</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-value">{{stats.usedCount || 0}}</text>
+      <text class="stats-label">已使用</text>
+    </view>
+  </view>
+
+  <scroll-view class="coupon-list" scroll-y onScrollToLower="loadMore">
+    <view class="coupon-item" a:for="{{couponList}}" a:key="id">
+      <view class="coupon-left {{item.type === 'DISCOUNT' ? 'discount' : 'cash'}}">
+        <text class="coupon-value" a:if="{{item.type === 'DISCOUNT'}}">{{item.discount}}折</text>
+        <text class="coupon-value" a:else>¥{{item.amount}}</text>
+        <text class="coupon-condition">满{{item.minAmount}}可用</text>
+      </view>
+      <view class="coupon-right">
+        <view class="coupon-name">{{item.name}}</view>
+        <view class="coupon-desc">{{item.description || '无使用限制'}}</view>
+        <view class="coupon-time">{{item.startTime}} - {{item.endTime}}</view>
+        <view class="coupon-stats">
+          <text>已领 {{item.receivedCount || 0}}/{{item.totalCount}}</text>
+          <text>已用 {{item.usedCount || 0}}</text>
+        </view>
+      </view>
+      <view class="coupon-status {{item.status === 1 ? 'active' : 'inactive'}}">
+        {{item.status === 1 ? '进行中' : '已停用'}}
+      </view>
+    </view>
+
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && couponList.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && couponList.length === 0}}">
+      <text class="empty-icon">🎫</text>
+      <text class="empty-text">暂无优惠券数据</text>
+    </view>
+  </scroll-view>
+</view>

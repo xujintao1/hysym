@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>批量插入优惠券数据</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { color: #333; margin-bottom: 20px; text-align: center; }
+    .section { margin: 30px 0; padding: 20px; background: #f9f9f9; border-radius: 6px; }
+    .section h2 { color: #E31E24; margin-bottom: 15px; font-size: 18px; }
+    .btn { background: #E31E24; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-size: 16px; margin: 5px; }
+    .btn:hover { background: #c91419; }
+    .btn-success { background: #52c41a; }
+    .btn-success:hover { background: #389e0d; }
+    #log { margin-top: 20px; padding: 15px; background: #fff; border: 1px solid #ddd; border-radius: 4px; max-height: 400px; overflow-y: auto; font-family: monospace; font-size: 14px; }
+    .log-success { color: #52c41a; }
+    .log-error { color: #f5222d; }
+    .log-info { color: #1890ff; }
+    .count { display: inline-block; padding: 4px 12px; background: #1890ff; color: white; border-radius: 12px; margin-left: 10px; font-size: 14px; }
+    .preview { margin: 15px 0; padding: 15px; background: white; border: 1px solid #e8e8e8; border-radius: 4px; }
+    .preview-item { margin: 8px 0; padding: 8px; background: #fafafa; border-left: 3px solid #E31E24; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎫 批量插入优惠券数据工具</h1>
+    
+    <div class="section">
+      <h2>📊 品牌券 <span class="count" id="brandCount">0</span></h2>
+      <div class="preview" id="brandPreview"></div>
+      <button class="btn" onclick="insertBrandCoupons()">插入品牌券</button>
+    </div>
+    
+    <div class="section">
+      <h2>📦 品类券 <span class="count" id="categoryCount">0</span></h2>
+      <div class="preview" id="categoryPreview"></div>
+      <button class="btn" onclick="insertCategoryCoupons()">插入品类券</button>
+    </div>
+    
+    <div class="section">
+      <h2>🚀 一键操作</h2>
+      <button class="btn btn-success" onclick="insertAllCoupons()">一键插入全部优惠券</button>
+      <button class="btn" onclick="clearLog()">清空日志</button>
+    </div>
+    
+    <div id="log"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost/api';
+    
+    // 品牌券数据（基于实际数据库品牌）
+    const brandCoupons = [
+      {
+        name: '【Nike】满200减50券',
+        couponCode: 'BRAND_NIKE_50',
+        brandId: 12,
+        brandName: 'Nike',
+        brandLogo: 'https://picsum.photos/200/200?text=Nike',
+        coverImage: 'https://picsum.photos/750/360?text=Nike-Coupon',
+        amount: 50,
+        minAmount: 200,
+        totalCount: 1000,
+        limitPerUser: 2,
+        validDays: 30
+      },
+      {
+        name: '【Adidas】满300减30券',
+        couponCode: 'BRAND_ADIDAS_30',
+        brandId: 13,
+        brandName: 'Adidas',
+        brandLogo: 'https://picsum.photos/200/200?text=Adidas',
+        coverImage: 'https://picsum.photos/750/360?text=Adidas-Coupon',
+        amount: 30,
+        minAmount: 300,
+        totalCount: 800,
+        limitPerUser: 1,
+        validDays: 15
+      },
+      {
+        name: '【PUMA】满150减20券',
+        couponCode: 'BRAND_PUMA_20',
+        brandId: 14,
+        brandName: 'PUMA',
+        brandLogo: 'https://picsum.photos/200/200?text=PUMA',
+        coverImage: 'https://picsum.photos/750/360?text=PUMA-Coupon',
+        amount: 20,
+        minAmount: 150,
+        totalCount: 1200,
+        limitPerUser: 3,
+        validDays: 30
+      },
+      {
+        name: '【New Balance】满250减40券',
+        couponCode: 'BRAND_NB_40',
+        brandId: 15,
+        brandName: 'New Balance',
+        brandLogo: 'https://picsum.photos/200/200?text=NB',
+        coverImage: 'https://picsum.photos/750/360?text=NB-Coupon',
+        amount: 40,
+        minAmount: 250,
+        totalCount: 600,
+        limitPerUser: 2,
+        validDays: 20
+      },
+      {
+        name: '【Under Armour】满180减25券',
+        couponCode: 'BRAND_UA_25',
+        brandId: 17,
+        brandName: 'Under Armour',
+        brandLogo: 'https://picsum.photos/200/200?text=UA',
+        coverImage: 'https://picsum.photos/750/360?text=UA-Coupon',
+        amount: 25,
+        minAmount: 180,
+        totalCount: 900,
+        limitPerUser: 2,
+        validDays: 30
+      },
+      {
+        name: '【Lululemon】满400减60券',
+        couponCode: 'BRAND_LULU_60',
+        brandId: 18,
+        brandName: 'Lululemon',
+        brandLogo: 'https://picsum.photos/200/200?text=Lululemon',
+        coverImage: 'https://picsum.photos/750/360?text=Lululemon-Coupon',
+        amount: 60,
+        minAmount: 400,
+        totalCount: 500,
+        limitPerUser: 1,
+        validDays: 15
+      }
+    ];
+
+    // 品类券数据
+    const categoryCoupons = [
+      {
+        name: '【男装】满100减20券',
+        couponCode: 'CAT_MENS_20',
+        categoryId: 60,
+        categoryName: '男装',
+        coverImage: 'https://picsum.photos/750/360?text=Mens-Fashion',
+        amount: 20,
+        minAmount: 100,
+        totalCount: 2000,
+        limitPerUser: 3,
+        validDays: 30
+      },
+      {
+        name: '【女装】满150减30券',
+        couponCode: 'CAT_WOMENS_30',
+        categoryId: 61,
+        categoryName: '女装',
+        coverImage: 'https://picsum.photos/750/360?text=Womens-Fashion',
+        amount: 30,
+        minAmount: 150,
+        totalCount: 1800,
+        limitPerUser: 3,
+        validDays: 30
+      },
+      {
+        name: '【童装】满80减15券',
+        couponCode: 'CAT_KIDS_15',
+        categoryId: 62,
+        categoryName: '童装',
+        coverImage: 'https://picsum.photos/750/360?text=Kids-Fashion',
+        amount: 15,
+        minAmount: 80,
+        totalCount: 1500,
+        limitPerUser: 5,
+        validDays: 30
+      },
+      {
+        name: '【运动】满200减50券',
+        couponCode: 'CAT_SPORTS_50',
+        categoryId: 63,
+        categoryName: '运动',
+        coverImage: 'https://picsum.photos/750/360?text=Sports',
+        amount: 50,
+        minAmount: 200,
+        totalCount: 1000,
+        limitPerUser: 2,
+        validDays: 30
+      },
+      {
+        name: '【美妆】满50减10券',
+        couponCode: 'CAT_BEAUTY_10',
+        categoryId: 64,
+        categoryName: '美妆',
+        coverImage: 'https://picsum.photos/750/360?text=Beauty',
+        amount: 10,
+        minAmount: 50,
+        totalCount: 3000,
+        limitPerUser: 5,
+        validDays: 15
+      },
+      {
+        name: '【鞋包】满120减25券',
+        couponCode: 'CAT_SHOES_25',
+        categoryId: 65,
+        categoryName: '鞋包',
+        coverImage: 'https://picsum.photos/750/360?text=Shoes-Bags',
+        amount: 25,
+        minAmount: 120,
+        totalCount: 1200,
+        limitPerUser: 3,
+        validDays: 30
+      },
+      {
+        name: '【家居】满300减60券',
+        couponCode: 'CAT_HOME_60',
+        categoryId: 66,
+        categoryName: '家居',
+        coverImage: 'https://picsum.photos/750/360?text=Home',
+        amount: 60,
+        minAmount: 300,
+        totalCount: 800,
+        limitPerUser: 2,
+        validDays: 30
+      }
+    ];
+
+    // 初始化预览
+    function init() {
+      document.getElementById('brandCount').textContent = brandCoupons.length;
+      document.getElementById('categoryCount').textContent = categoryCoupons.length;
+      
+      // 品牌券预览
+      let brandHtml = '';
+      brandCoupons.slice(0, 3).forEach(coupon => {
+        brandHtml += `<div class="preview-item">【${coupon.brandName}】满${coupon.minAmount}减${coupon.amount}券</div>`;
+      });
+      brandHtml += `<div style="color: #999; margin-top: 10px;">...共${brandCoupons.length}条</div>`;
+      document.getElementById('brandPreview').innerHTML = brandHtml;
+      
+      // 品类券预览
+      let categoryHtml = '';
+      categoryCoupons.slice(0, 3).forEach(coupon => {
+        categoryHtml += `<div class="preview-item">【${coupon.categoryName}】满${coupon.minAmount}减${coupon.amount}券</div>`;
+      });
+      categoryHtml += `<div style="color: #999; margin-top: 10px;">...共${categoryCoupons.length}条</div>`;
+      document.getElementById('categoryPreview').innerHTML = categoryHtml;
+    }
+
+    // 日志函数
+    function log(message, type = 'info') {
+      const logDiv = document.getElementById('log');
+      const timestamp = new Date().toLocaleTimeString();
+      const className = `log-${type}`;
+      logDiv.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+    }
+
+    // 插入单个优惠券
+    async function insertCoupon(couponData, isBrand) {
+      const data = {
+        name: couponData.name,
+        couponCode: couponData.couponCode,
+        couponCategory: isBrand ? 'BRAND' : 'CATEGORY',
+        brandId: couponData.brandId || null,
+        brandName: couponData.brandName || null,
+        brandLogo: couponData.brandLogo || null,
+        categoryId: couponData.categoryId || null,
+        categoryName: couponData.categoryName || null,
+        coverImage: couponData.coverImage,
+        type: 'CASH',
+        amount: couponData.amount,
+        minAmount: couponData.minAmount,
+        totalCount: couponData.totalCount,
+        receivedCount: 0,
+        usedCount: 0,
+        limitPerUser: couponData.limitPerUser,
+        validityType: 'RELATIVE',
+        validDays: couponData.validDays,
+        priority: 50,
+        sortOrder: 1,
+        status: 1,
+        isShown: 1
+      };
+
+      try {
+        const response = await fetch(`${API_BASE}/coupon`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.code === 200) {
+          log(`✅ 成功插入: ${couponData.name}`, 'success');
+          return true;
+        } else {
+          log(`❌ 插入失败: ${couponData.name} - ${result.message}`, 'error');
+          return false;
+        }
+      } catch (error) {
+        log(`❌ 请求失败: ${couponData.name} - ${error.message}`, 'error');
+        return false;
+      }
+    }
+
+    // 插入品牌券
+    async function insertBrandCoupons() {
+      log('开始插入品牌券...', 'info');
+      let successCount = 0;
+      
+      for (const coupon of brandCoupons) {
+        const success = await insertCoupon(coupon, true);
+        if (success) successCount++;
+        await sleep(200); // 延迟避免请求过快
+      }
+      
+      log(`✨ 品牌券插入完成！成功: ${successCount}/${brandCoupons.length}`, 'success');
+    }
+
+    // 插入品类券
+    async function insertCategoryCoupons() {
+      log('开始插入品类券...', 'info');
+      let successCount = 0;
+      
+      for (const coupon of categoryCoupons) {
+        const success = await insertCoupon(coupon, false);
+        if (success) successCount++;
+        await sleep(200);
+      }
+      
+      log(`✨ 品类券插入完成！成功: ${successCount}/${categoryCoupons.length}`, 'success');
+    }
+
+    // 一键插入全部
+    async function insertAllCoupons() {
+      log('🚀 开始批量插入所有优惠券...', 'info');
+      await insertBrandCoupons();
+      await insertCategoryCoupons();
+      log('🎉 全部优惠券插入完成！', 'success');
+    }
+
+    // 延迟函数
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // 页面加载时初始化
+    window.onload = init;
+  </script>
+</body>
+</html>

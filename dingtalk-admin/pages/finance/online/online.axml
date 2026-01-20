@@ -1,0 +1,34 @@
+<!-- 线上收入明细页面 -->
+<import-sjs name="fmt" from="../../../utils/format.sjs"/>
+<view class="page-container">
+  <view class="filter-bar">
+    <picker mode="date" value="{{startDate}}" onChange="onStartDateChange"><view class="date-picker">{{startDate || '开始日期'}}</view></picker>
+    <text class="date-sep">至</text>
+    <picker mode="date" value="{{endDate}}" onChange="onEndDateChange"><view class="date-picker">{{endDate || '结束日期'}}</view></picker>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-item"><text class="stat-value">¥{{fmt.formatMoney(totalAmount)}}</text><text class="stat-label">总收入</text></view>
+    <view class="stat-item"><text class="stat-value">{{orderCount}}</text><text class="stat-label">订单数</text></view>
+    <view class="stat-item"><text class="stat-value">¥{{fmt.formatMoney(avgAmount)}}</text><text class="stat-label">客单价</text></view>
+  </view>
+
+  <scroll-view class="record-list" scroll-y onScrollToLower="loadMore">
+    <view class="record-card" a:for="{{records}}" a:key="id">
+      <view class="record-header">
+        <text class="order-no">{{item.orderNo}}</text>
+        <text class="amount">+¥{{fmt.formatMoney(item.amount)}}</text>
+      </view>
+      <view class="record-info">
+        <text class="shop-name">{{item.shopName}}</text>
+        <text class="time">{{item.payTime}}</text>
+      </view>
+      <view class="record-footer">
+        <text class="pay-type">{{item.payTypeName}}</text>
+      </view>
+    </view>
+    <view class="loading" a:if="{{loading}}"><text>加载中...</text></view>
+    <view class="no-more" a:if="{{!hasMore && records.length > 0}}"><text>没有更多了</text></view>
+    <view class="empty" a:if="{{!loading && records.length === 0}}"><text class="empty-icon">📋</text><text class="empty-text">暂无记录</text></view>
+  </scroll-view>
+</view>

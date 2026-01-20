@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址API测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 4px; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>地址管理API测试</h1>
+    <button onclick="testAPI()">测试 /api/user-address/list</button>
+    <div class="result" id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>正在请求...</p>';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/user-address/list?current=1&size=10');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h3>响应状态: ${response.status}</h3>
+                    <h3>返回数据:</h3>
+                    <p><strong>Code:</strong> ${data.code}</p>
+                    <p><strong>Message:</strong> ${data.message}</p>
+                    <p><strong>总记录数:</strong> ${data.data.total}</p>
+                    <p><strong>当前页:</strong> ${data.data.current}</p>
+                    <p><strong>每页条数:</strong> ${data.data.size}</p>
+                    <p><strong>总页数:</strong> ${data.data.pages}</p>
+                    <p><strong>记录数:</strong> ${data.data.records.length}</p>
+                    <h3>前3条数据:</h3>
+                    <pre>${JSON.stringify(data.data.records.slice(0, 3), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: red;">错误: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

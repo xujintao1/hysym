@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>喵街好价测试数据生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .control-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .control-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .preview-area {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .preview-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        .sql-output {
+            background: #2d3748;
+            color: #48bb78;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 喵街好价测试数据生成器</h1>
+            <p>基于现有店铺和商品信息，自动生成喵街好价促销数据</p>
+        </div>
+
+        <div class="content">
+            <div class="control-panel">
+                <h3 style="margin-bottom: 20px; color: #495057;">📊 生成设置</h3>
+                
+                <div class="control-row">
+                    <div class="control-group">
+                        <label>数据数量</label>
+                        <input type="number" id="dataCount" value="30" min="1" max="100">
+                    </div>
+                    <div class="control-group">
+                        <label>折扣范围</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="discountMin" value="50" min="10" max="99" placeholder="最低折扣">
+                            <input type="number" id="discountMax" value="90" min="10" max="99" placeholder="最高折扣">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-group">
+                        <label>促销类型分布</label>
+                        <select id="promotionType">
+                            <option value="mixed">混合类型</option>
+                            <option value="normal">仅普通特价</option>
+                            <option value="flash">仅秒杀活动</option>
+                            <option value="discount">仅限时折扣</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>活动时长（天）</label>
+                        <input type="number" id="duration" value="7" min="1" max="30">
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-group" style="flex: 100%;">
+                        <button class="btn btn-primary" onclick="generateData()" style="width: 100%;">
+                            🚀 生成测试数据
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="successMsg" class="success-msg"></div>
+
+            <div class="stats" id="stats" style="display: none;"></div>
+
+            <div class="preview-area">
+                <div class="preview-title">📝 SQL语句预览</div>
+                <div class="sql-output" id="sqlOutput">点击"生成测试数据"按钮开始...</div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-success" onclick="copySql()" id="copyBtn" style="display: none;">
+                    📋 复制SQL语句
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 促销标签池
+        const promotionLabels = [
+            '限时特惠', '新品上市', '热卖爆款', '超值优惠', '精选好物',
+            '品质推荐', '今日特价', '限量抢购', '清仓大促', '疯狂折扣',
+            '会员专享', '周年庆', '季末清仓', '新人专享', '爆款直降'
+        ];
+
+        const promotionTypes = ['normal', 'flash', 'group', 'discount'];
+        const promotionTypeNames = {
+            'normal': '普通特价',
+            'flash': '秒杀活动',
+            'group': '拼团活动',
+            'discount': '限时折扣'
+        };
+
+        // 模拟商品数据（基于您的实际数据库）
+        const shops = [
+            { id: 1, name: 'Nike官方旗舰店' },
+            { id: 2, name: 'Adidas运动专营店' },
+            { id: 24, name: 'ELLASSAY歌力思' },
+            { id: 25, name: 'ONLY女装旗舰店' },
+            { id: 26, name: 'VERO MODA专卖店' },
+            { id: 27, name: 'Jack&Jones男装' },
+            { id: 28, name: 'ZARA时尚店' },
+            { id: 29, name: 'H&M快时尚' },
+            { id: 30, name: 'Uniqlo优衣库' },
+            { id: 31, name: 'GAP盖璞' },
+            { id: 32, name: 'MJstyle' },
+            { id: 33, name: '热风HOTWIND' },
+            { id: 34, name: '太平鸟' },
+            { id: 35, name: '森马SEMIR' },
+            { id: 36, name: '美特斯邦威' },
+            { id: 39, name: '海澜之家' }
+        ];
+
+        // 商品模板（模拟product表数据）
+        const productTemplates = [
+            { name: '运动T恤', basePrice: 199, stock: 500 },
+            { name: '休闲裤', basePrice: 299, stock: 300 },
+            { name: '运动鞋', basePrice: 599, stock: 200 },
+            { name: '连衣裙', basePrice: 399, stock: 150 },
+            { name: '牛仔裤', basePrice: 349, stock: 400 },
+            { name: '卫衣', basePrice: 259, stock: 600 },
+            { name: '衬衫', basePrice: 279, stock: 350 },
+            { name: '羽绒服', basePrice: 899, stock: 100 },
+            { name: '风衣', basePrice: 699, stock: 120 },
+            { name: '毛衣', basePrice: 329, stock: 250 },
+            { name: '短裤', basePrice: 159, stock: 450 },
+            { name: '运动裤', basePrice: 229, stock: 380 },
+            { name: '背心', basePrice: 89, stock: 700 },
+            { name: '外套', basePrice: 499, stock: 200 },
+            { name: '西装', basePrice: 1299, stock: 80 },
+            { name: '针织衫', basePrice: 199, stock: 300 },
+            { name: '打底衫', basePrice: 99, stock: 600 },
+            { name: '睡衣', basePrice: 189, stock: 400 },
+            { name: '泳装', basePrice: 259, stock: 150 },
+            { name: '袜子', basePrice: 29, stock: 1000 }
+        ];
+
+        function generateData() {
+            const count = parseInt(document.getElementById('dataCount').value);
+            const discountMin = parseInt(document.getElementById('discountMin').value);
+            const discountMax = parseInt(document.getElementById('discountMax').value);
+            const promotionType = document.getElementById('promotionType').value;
+            const duration = parseInt(document.getElementById('duration').value);
+
+            let sql = `-- 喵街好价测试数据 (${count}条)\n`;
+            sql += `-- 生成时间: ${new Date().toLocaleString()}\n\n`;
+            sql += `USE mall_member;\n\n`;
+            sql += `-- 清空旧数据\nDELETE FROM good_price;\n\n`;
+            sql += `-- 插入新数据\n`;
+
+            const startId = 1;
+            let totalDiscount = 0;
+            let avgDiscount = 0;
+            let totalSales = 0;
+
+            const records = [];
+
+            for (let i = 0; i < count; i++) {
+                const shop = shops[Math.floor(Math.random() * shops.length)];
+                const product = productTemplates[Math.floor(Math.random() * productTemplates.length)];
+                const productId = startId + i;
+
+                // 随机原价（基于模板价格 ±30%）
+                const priceVariation = 0.7 + Math.random() * 0.6;
+                const originalPrice = Math.round(product.basePrice * priceVariation);
+
+                // 随机折扣
+                const discountPercent = discountMin + Math.random() * (discountMax - discountMin);
+                const currentPrice = Math.round(originalPrice * (discountPercent / 100));
+                const discountRate = (discountPercent / 100).toFixed(2);
+
+                // 促销类型
+                let type;
+                if (promotionType === 'mixed') {
+                    type = promotionTypes[Math.floor(Math.random() * promotionTypes.length)];
+                } else {
+                    type = promotionType;
+                }
+
+                // 促销标签
+                const label = promotionLabels[Math.floor(Math.random() * promotionLabels.length)];
+
+                // 库存和销量
+                const stock = Math.floor(product.stock * (0.5 + Math.random() * 0.5));
+                const totalSold = Math.floor(Math.random() * 500);
+                totalSales += totalSold;
+
+                // 标签
+                const isRecommend = Math.random() > 0.7 ? 1 : 0;
+                const isHot = Math.random() > 0.6 ? 1 : 0;
+                const isNew = Math.random() > 0.8 ? 1 : 0;
+
+                // 排序
+                const sortOrder = i;
+
+                // 商品名称（品牌 + 产品）
+                const productName = `${shop.name.split('官方')[0].split('旗舰')[0].split('专营')[0]} ${product.name}`;
+
+                // 活动时间
+                const now = new Date();
+                const endDate = new Date(now.getTime() + duration * 24 * 60 * 60 * 1000);
+                const startTime = now.toISOString().slice(0, 19).replace('T', ' ');
+                const endTime = endDate.toISOString().slice(0, 19).replace('T', ' ');
+
+                totalDiscount += parseFloat(discountRate);
+
+                const record = {
+                    productId, productName, originalPrice, currentPrice,
+                    discountRate, type, label, stock, totalSold,
+                    isRecommend, isHot, isNew, sortOrder,
+                    startTime, endTime
+                };
+                records.push(record);
+            }
+
+            // 生成SQL
+            records.forEach((r, index) => {
+                sql += `INSERT INTO good_price (
+    product_id, product_name, product_image,
+    original_price, current_price, discount_rate,
+    promotion_type, promotion_label,
+    stock, total_sold,
+    is_recommend, is_hot, is_new,
+    sort_order, start_time, end_time, status
+) VALUES (
+    ${r.productId}, '${r.productName}', 'https://picsum.photos/400/400?random=${r.productId}',
+    ${r.originalPrice}, ${r.currentPrice}, ${r.discountRate},
+    '${r.type}', '${r.label}',
+    ${r.stock}, ${r.totalSold},
+    ${r.isRecommend}, ${r.isHot}, ${r.isNew},
+    ${r.sortOrder}, '${r.startTime}', '${r.endTime}', 1
+);\n`;
+
+                if ((index + 1) % 10 === 0) {
+                    sql += '\n';
+                }
+            });
+
+            sql += `\n-- 数据生成完成！共${count}条记录\n`;
+            sql += `SELECT COUNT(*) AS total_count FROM good_price;\n`;
+
+            // 显示SQL
+            document.getElementById('sqlOutput').textContent = sql;
+
+            // 显示统计
+            avgDiscount = (totalDiscount / count).toFixed(1);
+            showStats(count, avgDiscount, totalSales);
+
+            // 显示成功消息
+            const successMsg = document.getElementById('successMsg');
+            successMsg.textContent = `✅ 成功生成${count}条喵街好价数据！平均折扣${avgDiscount}折，总销量${totalSales}件`;
+            successMsg.style.display = 'block';
+
+            // 显示复制按钮
+            document.getElementById('copyBtn').style.display = 'inline-block';
+        }
+
+        function showStats(count, avgDiscount, totalSales) {
+            const stats = document.getElementById('stats');
+            stats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${count}</div>
+                    <div class="stat-label">总商品数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${avgDiscount}折</div>
+                    <div class="stat-label">平均折扣</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalSales}</div>
+                    <div class="stat-label">总销量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${shops.length}</div>
+                    <div class="stat-label">覆盖店铺</div>
+                </div>
+            `;
+            stats.style.display = 'grid';
+        }
+
+        function copySql() {
+            const sql = document.getElementById('sqlOutput').textContent;
+            navigator.clipboard.writeText(sql).then(() => {
+                alert('✅ SQL语句已复制到剪贴板！\n\n请在MySQL中执行：\nmysql -h localhost -P 3307 -u root -p123456 mall_member < good-price-data.sql');
+            });
+        }
+
+        // 页面加载时生成默认数据
+        window.onload = function() {
+            generateData();
+        };
+    </script>
+</body>
+</html>

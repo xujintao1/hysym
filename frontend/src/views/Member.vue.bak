@@ -1,0 +1,366 @@
+<template>
+  <div class="member-page">
+    <el-card>
+      <!-- 搜索区域 -->
+      <div class="search-section">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-input
+              v-model="searchForm.nickname"
+              placeholder="请输入会员昵称"
+              clearable
+            />
+          </el-col>
+          <el-col :span="6">
+            <el-input
+              v-model="searchForm.phone"
+              placeholder="请输入手机号"
+              clearable
+            />
+          </el-col>
+          <el-col :span="6">
+            <el-select
+              v-model="searchForm.status"
+              placeholder="请选择状态"
+              clearable
+            >
+              <el-option label="正常" :value="1" />
+              <el-option label="禁用" :value="0" />
+            </el-select>
+          </el-col>
+          <el-col :span="6">
+            <el-button type="primary" @click="handleSearch" icon="Search">
+              搜索
+            </el-button>
+            <el-button @click="handleReset" icon="Refresh">
+              重置
+            </el-button>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- 表格区域 -->
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        stripe
+        style="width: 100%"
+      >
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column label="头像" width="80">
+          <template #default="scope">
+            <el-avatar
+              :size="40"
+              :src="scope.row.avatarUrl"
+              icon="User"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column prop="nickname" label="昵称" />
+        <el-table-column prop="phone" label="手机号" />
+        <el-table-column label="会员等级">
+          <template #default="scope">
+            <el-tag
+              :type="getMemberLevelType(scope.row.memberLevel)"
+              size="small"
+            >
+              {{ getMemberLevelText(scope.row.memberLevel) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="points" label="积分" />
+        <el-table-column prop="balance" label="余额" />
+        <el-table-column label="状态">
+          <template #default="scope">
+            <el-tag
+              :type="scope.row.status === 1 ? 'success' : 'danger'"
+              size="small"
+            >
+              {{ scope.row.status === 1 ? '正常' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="注册时间" />
+        <el-table-column label="操作" width="200">
+          <template #default="scope">
+            <el-button size="small" @click="handleEdit(scope.row)">
+              编辑
+            </el-button>
+            <el-button
+              size="small"
+              :type="scope.row.status === 1 ? 'danger' : 'success'"
+              @click="handleToggleStatus(scope.row)"
+            >
+              {{ scope.row.status === 1 ? '禁用' : '启用' }}
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <!-- 分页 -->
+      <div class="pagination">
+        <el-pagination
+          v-model:current-page="pagination.current"
+          v-model:page-size="pagination.size"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="pagination.total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </el-card>
+
+    <!-- 编辑对话框 -->
+    <el-dialog
+      v-model="dialogVisible"
+      :title="isEdit ? '编辑会员' : '新增会员'"
+      width="600px"
+    >
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="100px"
+      >
+        <el-form-item label="昵称" prop="nickname">
+          <el-input v-model="form.nickname" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="form.phone" />
+        </el-form-item>
+        <el-form-item label="会员等级" prop="memberLevel">
+          <el-select v-model="form.memberLevel">
+            <el-option label="普通会员" :value="1" />
+            <el-option label="银卡会员" :value="2" />
+            <el-option label="金卡会员" :value="3" />
+            <el-option label="钻石会员" :value="4" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="积分" prop="points">
+          <el-input-number v-model="form.points" :min="0" />
+        </el-form-item>
+        <el-form-item label="余额" prop="balance">
+          <el-input-number v-model="form.balance" :min="0" :precision="2" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="form.status">
+            <el-radio :value="1" value="1">正常</el-radio>
+            <el-radio :value="0" value="0">禁用</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmit">确定</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getUserList, getUserDetail, updateUser, deleteUser, updateUserPoints } from '@/api/user'
+
+// 响应式数据
+const loading = ref(false)
+const tableData = ref([])
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+
+// 搜索表单
+const searchForm = reactive({
+  nickname: '',
+  phone: '',
+  status: null
+})
+
+// 分页数据
+const pagination = reactive({
+  current: 1,
+  size: 10,
+  total: 0
+})
+
+// 编辑表单
+const form = reactive({
+  id: null,
+  nickname: '',
+  phone: '',
+  memberLevel: 1,
+  points: 0,
+  balance: 0,
+  status: 1
+})
+
+// 表单验证规则
+const rules = {
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' }
+  ],
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }
+  ]
+}
+
+// 获取会员等级类型
+const getMemberLevelType = (level) => {
+  const types = { 1: '', 2: 'info', 3: 'warning', 4: 'danger' }
+  return types[level] || ''
+}
+
+// 获取会员等级文本
+const getMemberLevelText = (level) => {
+  const texts = { 1: '普通', 2: '银卡', 3: '金卡', 4: '钻石' }
+  return texts[level] || '普通'
+}
+
+// 加载数据
+const loadData = async () => {
+  loading.value = true
+  try {
+    const params = {
+      current: pagination.current,
+      size: pagination.size,
+      nickname: searchForm.nickname || undefined,
+      phone: searchForm.phone || undefined,
+      status: searchForm.status || undefined
+    }
+    
+    const response = await getUserList(params)
+    if (response && response.records) {
+      tableData.value = response.records
+      pagination.total = response.total
+    }
+  } catch (error) {
+    console.error('加载用户数据失败:', error)
+    ElMessage.error('加载数据失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 搜索
+const handleSearch = () => {
+  pagination.current = 1
+  loadData()
+}
+
+// 重置
+const handleReset = () => {
+  Object.assign(searchForm, {
+    nickname: '',
+    phone: '',
+    status: null
+  })
+  handleSearch()
+}
+
+// 编辑
+const handleEdit = async (row) => {
+  try {
+    const response = await getUserDetail(row.id)
+    if (response) {
+      isEdit.value = true
+      Object.assign(form, response)
+      dialogVisible.value = true
+    }
+  } catch (error) {
+    console.error('获取用户详情失败:', error)
+    ElMessage.error('获取用户详情失败')
+  }
+}
+
+// 切换状态
+const handleToggleStatus = async (row) => {
+  const action = row.status === 1 ? '禁用' : '启用'
+  try {
+    await ElMessageBox.confirm(`确认${action}该会员吗？`, '提示', {
+      type: 'warning'
+    })
+    
+    const updatedData = { ...row, status: row.status === 1 ? 0 : 1 }
+    await updateUser(row.id, updatedData)
+    ElMessage.success(`${action}成功`)
+    loadData()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('切换用户状态失败:', error)
+      ElMessage.error(`${action}失败`)
+    }
+  }
+}
+
+// 提交表单
+const handleSubmit = async () => {
+  try {
+    if (isEdit.value) {
+      await updateUser(form.id, form)
+      ElMessage.success('更新成功')
+    } else {
+      // 注意：这里假设后端有创建用户的接口，实际可能需要根据具体API调整
+      await updateUser(null, form) // 或其他创建用户的API
+      ElMessage.success('创建成功')
+    }
+    dialogVisible.value = false  
+    loadData()
+  } catch (error) {
+    console.error('保存用户信息失败:', error)
+    ElMessage.error('保存失败')
+  }
+}
+
+// 分页变化
+const handleSizeChange = (size) => {
+  pagination.size = size
+  loadData()
+}
+
+const handleCurrentChange = (current) => {
+  pagination.current = current
+  loadData()
+}
+
+// 组件挂载后加载数据
+onMounted(() => {
+  loadData()
+})
+</script>
+
+<style scoped>
+.member-page {
+  padding: 0;
+}
+
+.search-section {
+  margin-bottom: var(--spacing-lg, 20px);
+  padding: var(--spacing-lg, 20px);
+  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e4e7ed;
+}
+
+.pagination {
+  margin-top: var(--spacing-lg, 20px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.el-table {
+  margin-top: var(--spacing-md, 16px);
+}
+
+.el-avatar {
+  border: 2px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.el-avatar:hover {
+  transform: scale(1.1);
+  border-color: var(--primary-color, #409EFF);
+}
+</style>

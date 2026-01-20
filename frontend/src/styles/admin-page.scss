@@ -1,0 +1,301 @@
+/**
+ * 后台管理页面统一样式
+ * 参照数据统计页面风格设计
+ */
+
+/* 页面容器 */
+.admin-page-container {
+  padding: 20px;
+  background: #f5f7fa;
+  min-height: calc(100vh - 120px);
+}
+
+/* 页面头部 */
+.admin-page-header {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.admin-page-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.admin-page-header .header-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.admin-page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.admin-page-header-flex h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.admin-page-header-flex .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 指标卡片 */
+.admin-metrics-row {
+  margin-bottom: 20px;
+}
+
+.admin-metric-card {
+  border-radius: 12px;
+  transition: all 0.3s;
+  border: none;
+}
+
+.admin-metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.admin-metric-content {
+  display: flex;
+  gap: 16px;
+}
+
+.admin-metric-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-metric-icon .el-icon {
+  font-size: 32px;
+  color: white;
+}
+
+.admin-metric-icon-emoji {
+  font-size: 28px;
+}
+
+.admin-metric-info {
+  flex: 1;
+}
+
+.admin-metric-label {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 8px;
+}
+
+.admin-metric-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.admin-metric-trend {
+  font-size: 13px;
+  color: #6c757d;
+  margin-top: 4px;
+}
+
+.admin-metric-trend .trend-up {
+  color: #67c23a;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.admin-metric-trend .trend-down {
+  color: #f56c6c;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+/* 筛选卡片 */
+.admin-filter-card {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
+}
+
+/* 表格卡片 */
+.admin-table-card {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
+}
+
+/* 分页 */
+.admin-pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 详情页头部 */
+.admin-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.admin-detail-header .header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-detail-header h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.admin-detail-header .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* 详情卡片 */
+.admin-detail-card {
+  border-radius: 12px;
+  border: none;
+}
+
+/* 表单卡片 */
+.admin-form-card {
+  border-radius: 12px;
+  border: none;
+}
+
+/* 工具栏 */
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-toolbar .search-area {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-toolbar .action-area {
+  display: flex;
+  gap: 10px;
+}
+
+/* 渐变色预设 */
+.gradient-purple {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-pink {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.gradient-green {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.gradient-orange {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.gradient-blue {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.gradient-red {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+}
+
+.gradient-cyan {
+  background: linear-gradient(135deg, #667eea 0%, #00d4ff 100%);
+}
+
+.gradient-yellow {
+  background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+}
+
+.gradient-gray {
+  background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+}
+
+/* 数值颜色 */
+.metric-value-primary { color: #667eea; }
+.metric-value-success { color: #67c23a; }
+.metric-value-warning { color: #e6a23c; }
+.metric-value-danger { color: #f56c6c; }
+.metric-value-info { color: #909399; }
+
+/* Tab样式优化 */
+.admin-tabs {
+  margin-bottom: 20px;
+}
+
+.admin-tabs :deep(.el-tabs__header) {
+  margin: 0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.admin-tabs :deep(.el-tabs__nav-wrap::after) {
+  display: none;
+}
+
+.admin-tabs :deep(.el-tabs__item) {
+  padding: 12px 24px;
+  height: auto;
+  border-radius: 8px;
+  transition: all 0.3s;
+  font-size: 14px;
+}
+
+.admin-tabs :deep(.el-tabs__item.is-active) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+/* 金额文本 */
+.amount-text {
+  color: #f56c6c;
+  font-weight: 600;
+}
+
+/* 表单提示 */
+.form-tip {
+  margin-left: 10px;
+  color: #909399;
+  font-size: 12px;
+}

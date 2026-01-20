@@ -1,0 +1,180 @@
+### 阶段1核心P0接口 - API测试集合
+### 基础URL
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+###############################################
+### 1. 导航管理API测试（8个接口）
+###############################################
+
+### 1.1 获取导航列表
+GET {{baseUrl}}/api/navigation/list
+Accept: application/json
+
+### 1.2 创建导航
+POST {{baseUrl}}/api/navigation
+Content-Type: {{contentType}}
+
+{
+  "name": "测试导航",
+  "icon": "/icons/test.svg",
+  "type": "page",
+  "target": "/pages/test/index",
+  "badge": "NEW",
+  "sortOrder": 11,
+  "status": 1
+}
+
+### 1.3 获取导航详情
+GET {{baseUrl}}/api/navigation/1
+Accept: application/json
+
+### 1.4 更新导航
+PUT {{baseUrl}}/api/navigation/1
+Content-Type: {{contentType}}
+
+{
+  "name": "惠员专区（已更新）",
+  "icon": "/icons/vip.svg",
+  "type": "page",
+  "target": "/pages/vip/index",
+  "badge": "HOT",
+  "sortOrder": 1,
+  "status": 1
+}
+
+### 1.5 切换导航状态
+PUT {{baseUrl}}/api/navigation/1/status?status=0
+Content-Type: {{contentType}}
+
+### 1.6 保存导航排序
+PUT {{baseUrl}}/api/navigation/sort
+Content-Type: {{contentType}}
+
+[
+  {
+    "id": 1,
+    "sortOrder": 1
+  },
+  {
+    "id": 2,
+    "sortOrder": 2
+  }
+]
+
+### 1.7 上传图标（需要multipart/form-data，使用工具测试）
+# POST {{baseUrl}}/api/navigation/upload-icon
+# Content-Type: multipart/form-data
+
+### 1.8 删除导航
+DELETE {{baseUrl}}/api/navigation/11
+Accept: application/json
+
+###############################################
+### 2. 退款管理API测试（5个接口）
+###############################################
+
+### 2.1 获取退款列表
+GET {{baseUrl}}/api/refund/list?current=1&size=10
+Accept: application/json
+
+### 2.2 获取退款详情
+GET {{baseUrl}}/api/refund/1
+Accept: application/json
+
+### 2.3 审核退款（同意）
+POST {{baseUrl}}/api/refund/1/audit
+Content-Type: {{contentType}}
+
+{
+  "status": 2,
+  "remark": "审核通过"
+}
+
+### 2.4 审核退款（拒绝）
+POST {{baseUrl}}/api/refund/2/audit
+Content-Type: {{contentType}}
+
+{
+  "status": 3,
+  "remark": "不符合退款条件"
+}
+
+### 2.5 处理退款
+POST {{baseUrl}}/api/refund/1/process
+Content-Type: {{contentType}}
+
+{
+  "refundMethod": 1,
+  "remark": "已退款到原支付账户"
+}
+
+### 2.6 获取退款统计
+GET {{baseUrl}}/api/refund/statistics
+Accept: application/json
+
+###############################################
+### 3. 物流管理API测试（2个接口）
+###############################################
+
+### 3.1 获取物流公司列表
+GET {{baseUrl}}/api/logistics/companies
+Accept: application/json
+
+### 3.2 查询物流信息
+GET {{baseUrl}}/api/logistics/track/ORD20241115001
+Accept: application/json
+
+###############################################
+### 4. 积分管理API测试（6个接口）
+###############################################
+
+### 4.1 获取积分规则列表
+GET {{baseUrl}}/api/points/rules?current=1&size=10
+Accept: application/json
+
+### 4.2 创建积分规则
+POST {{baseUrl}}/api/points/rules
+Content-Type: {{contentType}}
+
+{
+  "ruleName": "首次购买",
+  "ruleType": "FIRST_BUY",
+  "points": 50,
+  "validDays": 365,
+  "description": "首次购买赠送50积分",
+  "status": 1
+}
+
+### 4.3 获取积分规则详情
+GET {{baseUrl}}/api/points/rules/1
+Accept: application/json
+
+### 4.4 更新积分规则
+PUT {{baseUrl}}/api/points/rules/1
+Content-Type: {{contentType}}
+
+{
+  "ruleName": "每日签到（已更新）",
+  "ruleType": "SIGN_IN",
+  "points": 20,
+  "validDays": 365,
+  "description": "每天签到可获得20积分",
+  "status": 1
+}
+
+### 4.5 切换规则状态
+PUT {{baseUrl}}/api/points/rules/1/status?status=0
+Content-Type: {{contentType}}
+
+### 4.6 删除积分规则
+DELETE {{baseUrl}}/api/points/rules/8
+Accept: application/json
+
+### 4.7 获取积分统计
+GET {{baseUrl}}/api/points/statistics
+Accept: application/json
+
+###############################################
+### 测试完成
+###############################################

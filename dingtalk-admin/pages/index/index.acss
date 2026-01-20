@@ -1,0 +1,241 @@
+/* 首页样式 */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 24rpx;
+  background: linear-gradient(135deg, #1677FF 0%, #4096FF 100%);
+  color: #FFFFFF;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.greeting {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 8rpx;
+}
+
+.username {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.scan-icon {
+  width: 56rpx;
+  height: 56rpx;
+}
+
+/* 统计卡片区域 */
+.stat-section {
+  margin-top: -40rpx;
+  padding: 0 24rpx;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -8rpx;
+}
+
+.stat-card {
+  width: calc(50% - 16rpx);
+  margin: 8rpx;
+  background: linear-gradient(135deg, #1677FF 0%, #4096FF 100%);
+  color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(22, 119, 255, 0.3);
+}
+
+.stat-card.orange {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA940 100%);
+  box-shadow: 0 4rpx 16rpx rgba(255, 122, 0, 0.3);
+}
+
+.stat-card.green {
+  background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);
+  box-shadow: 0 4rpx 16rpx rgba(82, 196, 26, 0.3);
+}
+
+.stat-card.purple {
+  background: linear-gradient(135deg, #722ED1 0%, #9254DE 100%);
+  box-shadow: 0 4rpx 16rpx rgba(114, 46, 209, 0.3);
+}
+
+.stat-value {
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 4rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.stat-trend {
+  font-size: 22rpx;
+  margin-top: 8rpx;
+  opacity: 0.9;
+}
+
+.stat-trend.up {
+  color: #73D13D;
+}
+
+.stat-trend.down {
+  color: #FF4D4F;
+}
+
+/* 卡片样式 */
+.card {
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.card-more {
+  font-size: 26rpx;
+  color: #1677FF;
+}
+
+/* 待办事项 */
+.todo-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #FFF7E6;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.todo-item:last-child {
+  margin-bottom: 0;
+}
+
+.todo-icon {
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: 16rpx;
+}
+
+.todo-content {
+  flex: 1;
+}
+
+.todo-title {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.todo-count {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #FF7A00;
+}
+
+/* 快捷入口 */
+.quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.quick-entry {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.quick-entry-icon {
+  width: 72rpx;
+  height: 72rpx;
+  margin-bottom: 12rpx;
+}
+
+.quick-entry-text {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+/* 排行榜 */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.rank-item:last-child {
+  border-bottom: none;
+}
+
+.rank-num {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #999999;
+  background-color: #F5F5F5;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+}
+
+.rank-num.top {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFA940 100%);
+  color: #FFFFFF;
+}
+
+.rank-content {
+  flex: 1;
+}
+
+.rank-name {
+  font-size: 28rpx;
+  color: #333333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.rank-desc {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.rank-value {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FF7A00;
+}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试订单时间API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .result {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .time-compare {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <h1>🕐 测试订单时间API</h1>
+    
+    <p><strong>当前浏览器时间：</strong><span id="browserTime"></span></p>
+    
+    <button onclick="testAPI()">测试API返回时间</button>
+    
+    <div id="result" class="result"></div>
+    
+    <div id="compare" class="time-compare" style="display:none;">
+        <h3>⚠️ 时间对比</h3>
+        <p id="compareText"></p>
+    </div>
+
+    <script>
+        // 显示浏览器时间
+        function updateBrowserTime() {
+            const now = new Date();
+            document.getElementById('browserTime').textContent = 
+                now.toLocaleString('zh-CN', { 
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+        }
+        updateBrowserTime();
+        setInterval(updateBrowserTime, 1000);
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            const compareDiv = document.getElementById('compare');
+            const compareText = document.getElementById('compareText');
+            
+            resultDiv.textContent = '正在请求API...';
+            compareDiv.style.display = 'none';
+            
+            try {
+                // 替换为您的实际token
+                const token = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxNCIsImlhdCI6MTczMzU5ODY4MywiZXhwIjoxNzM0MjAzNDgzfQ.QH9oQzEZKY1p5kEqDsxrXCt_rHPFp8LGEVjV9mwEhWE';
+                
+                const response = await fetch('http://localhost:8080/api/order/my?page=1&pageSize=1', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                
+                // 检查时间
+                if (data.data && data.data.length > 0) {
+                    const order = data.data[0];
+                    const createTime = order.createTime;
+                    
+                    compareDiv.style.display = 'block';
+                    
+                    // 解析时间
+                    const orderDate = new Date(createTime.replace(' ', 'T') + '+08:00');
+                    const now = new Date();
+                    const diff = Math.abs(now - orderDate) / 1000 / 60; // 分钟差
+                    
+                    compareText.innerHTML = `
+                        <strong>订单创建时间：</strong>${createTime}<br>
+                        <strong>当前北京时间：</strong>${now.toLocaleString('zh-CN', {timeZone: 'Asia/Shanghai'})}<br>
+                        <strong>时间差：</strong>${diff.toFixed(0)} 分钟<br>
+                        <strong>判断：</strong>${diff < 10 ? '✅ 时间正确！' : '❌ 时间相差' + Math.abs(diff - 480).toFixed(0) + '分钟，可能仍是UTC时间'}
+                    `;
+                }
+                
+            } catch (error) {
+                resultDiv.textContent = '错误：' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

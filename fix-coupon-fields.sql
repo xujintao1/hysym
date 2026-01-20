@@ -1,0 +1,7 @@
+USE mall_member;
+
+ALTER TABLE `coupon` 
+MODIFY COLUMN `start_time` DATETIME NULL DEFAULT NULL;
+
+ALTER TABLE `coupon` 
+MODIFY COLUMN `end_time` DATETIME NULL DEFAULT NULL;
