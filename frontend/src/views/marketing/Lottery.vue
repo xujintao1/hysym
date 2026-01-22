@@ -1,61 +1,61 @@
 <template>
-  <div class="lottery-management">
+  <div class="admin-page-container">
     <!-- 页面标题 -->
-    <div class="page-header">
-      <h2>抽奖管理</h2>
-      <p class="desc">管理抽奖活动和奖品配置</p>
+    <div class="admin-page-header">
+      <h2 class="page-title">抽奖管理</h2>
+      <p class="header-desc">管理多个抽奖活动，选择一个活动显示在小程序</p>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
+    <el-row :gutter="20" class="admin-metrics-row">
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+        <el-card class="admin-metric-card" shadow="hover">
+          <div class="admin-metric-content">
+            <div class="admin-metric-icon gradient-purple">
               <el-icon><TrophyBase /></el-icon>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalDraws }}</div>
-              <div class="stat-label">总抽奖次数</div>
+            <div class="admin-metric-info">
+              <div class="admin-metric-label">总抽奖次数</div>
+              <div class="admin-metric-value">{{ stats.totalDraws }}</div>
             </div>
           </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)">
+        <el-card class="admin-metric-card" shadow="hover">
+          <div class="admin-metric-content">
+            <div class="admin-metric-icon gradient-pink">
               <el-icon><Present /></el-icon>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalWins }}</div>
-              <div class="stat-label">中奖次数</div>
+            <div class="admin-metric-info">
+              <div class="admin-metric-label">中奖次数</div>
+              <div class="admin-metric-value">{{ stats.totalWins }}</div>
             </div>
           </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)">
+        <el-card class="admin-metric-card" shadow="hover">
+          <div class="admin-metric-content">
+            <div class="admin-metric-icon gradient-blue">
               <el-icon><Coin /></el-icon>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalPointsConsumed }}</div>
-              <div class="stat-label">消耗积分</div>
+            <div class="admin-metric-info">
+              <div class="admin-metric-label">消耗积分</div>
+              <div class="admin-metric-value">{{ stats.totalPointsConsumed }}</div>
             </div>
           </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)">
+        <el-card class="admin-metric-card" shadow="hover">
+          <div class="admin-metric-content">
+            <div class="admin-metric-icon gradient-green">
               <el-icon><User /></el-icon>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.todayDraws }}</div>
-              <div class="stat-label">今日抽奖</div>
+            <div class="admin-metric-info">
+              <div class="admin-metric-label">今日抽奖</div>
+              <div class="admin-metric-value">{{ stats.todayDraws }}</div>
             </div>
           </div>
         </el-card>
@@ -63,84 +63,65 @@
     </el-row>
 
     <!-- Tab切换 -->
-    <el-tabs v-model="activeTab" class="main-tabs" @tab-change="handleTabChange">
-      <!-- 活动配置 -->
-      <el-tab-pane label="活动配置" name="config">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>当前抽奖活动</span>
-              <el-button type="primary" size="small" @click="editConfig">
-                <el-icon><Edit /></el-icon>
-                编辑配置
-              </el-button>
-            </div>
-          </template>
-          <el-descriptions :column="2" border v-if="config">
-            <el-descriptions-item label="活动名称">{{ config.name }}</el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="config.status === 1 ? 'success' : 'danger'">
-                {{ config.status === 1 ? '启用' : '停用' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="消耗积分">{{ config.costPoints }} 积分/次</el-descriptions-item>
-            <el-descriptions-item label="每日限制">{{ config.dailyLimit }} 次/人</el-descriptions-item>
-            <el-descriptions-item label="活动描述" :span="2">{{ config.description || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="活动规则" :span="2">
-              <pre style="margin: 0; white-space: pre-wrap;">{{ config.rules || '-' }}</pre>
-            </el-descriptions-item>
-          </el-descriptions>
-          <el-empty v-else description="暂无抽奖活动" />
-        </el-card>
-      </el-tab-pane>
-
-      <!-- 奖品管理 -->
-      <el-tab-pane label="奖品管理" name="prizes">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>奖品列表（共{{ prizes.length }}个）</span>
-              <el-button type="primary" size="small" @click="addPrize">
+    <el-tabs v-model="activeTab" class="admin-tabs" @tab-change="handleTabChange">
+      <!-- 抽奖活动列表 -->
+      <el-tab-pane label="抽奖活动列表" name="activities">
+        <el-card class="admin-table-card" shadow="hover">
+          <!-- 工具栏 -->
+          <div class="toolbar">
+            <div class="search-area"></div>
+            <div class="action-area">
+              <el-button type="primary" @click="createActivity">
                 <el-icon><Plus /></el-icon>
-                添加奖品
+                创建活动
               </el-button>
             </div>
-          </template>
-          <el-table :data="prizes" stripe>
-            <el-table-column prop="sortOrder" label="顺序" width="80" align="center" />
-            <el-table-column prop="name" label="奖品名称" min-width="120" />
-            <el-table-column prop="type" label="类型" width="100" align="center">
+          </div>
+          <el-table :data="activities" stripe border v-loading="activitiesLoading">
+            <el-table-column prop="id" label="ID" width="80" align="center" />
+            <el-table-column prop="name" label="活动名称" min-width="150" />
+            <el-table-column prop="costPoints" label="消耗积分" width="100" align="center">
               <template #default="{ row }">
-                <el-tag :type="prizeTypeMap[row.type]?.color || 'info'">
-                  {{ prizeTypeMap[row.type]?.label || row.type }}
+                <span :class="{ 'free-text': row.costPoints === 0 }">
+                  {{ row.costPoints === 0 ? '免费' : row.costPoints + '积分' }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="totalLimit" label="次数限制" width="100" align="center">
+              <template #default="{ row }">
+                {{ row.totalLimit > 0 ? row.totalLimit + '次/人' : '不限' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="prizeCount" label="奖品数" width="100" align="center">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="managePrizes(row)">
+                  {{ row.prizeCount || 0 }}个
+                </el-button>
+              </template>
+            </el-table-column>
+            <el-table-column prop="status" label="状态" width="110" align="center">
+              <template #default="{ row }">
+                <el-tag :type="row.status === 1 ? 'success' : 'info'">
+                  {{ row.status === 1 ? '✓ 当前活动' : '未启用' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="value" label="价值" width="100" align="center">
+            <el-table-column prop="createdAt" label="创建时间" width="160">
               <template #default="{ row }">
-                {{ row.type === 'THANKS' ? '-' : row.value }}
+                {{ formatDateTime(row.createdAt) }}
               </template>
             </el-table-column>
-            <el-table-column prop="probability" label="概率" width="100" align="center">
+            <el-table-column label="操作" width="280" align="center" fixed="right">
               <template #default="{ row }">
-                {{ row.probability }}%
-              </template>
-            </el-table-column>
-            <el-table-column prop="stock" label="库存" width="100" align="center">
-              <template #default="{ row }">
-                {{ row.stock === null ? '不限' : `${row.usedCount}/${row.stock}` }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="80" align="center">
-              <template #default="{ row }">
-                <el-switch v-model="row.status" :active-value="1" :inactive-value="0" 
-                           @change="togglePrizeStatus(row)" />
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150" align="center" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" link size="small" @click="editPrize(row)">编辑</el-button>
-                <el-button type="danger" link size="small" @click="deletePrize(row)">删除</el-button>
+                <el-button v-if="row.status !== 1" type="success" link size="small" @click="enableActivity(row)">
+                  设为当前
+                </el-button>
+                <el-button v-else type="warning" link size="small" @click="disableActivity(row)">
+                  取消当前
+                </el-button>
+                <el-button type="primary" link size="small" @click="editActivity(row)">编辑</el-button>
+                <el-button type="info" link size="small" @click="managePrizes(row)">奖品</el-button>
+                <el-button type="danger" link size="small" @click="deleteActivity(row)" :disabled="row.status === 1">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -149,33 +130,41 @@
 
       <!-- 抽奖记录 -->
       <el-tab-pane label="抽奖记录" name="records">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>抽奖记录</span>
-              <el-button type="success" size="small" @click="exportRecords">
-                <el-icon><Download /></el-icon>
-                导出数据
-              </el-button>
-            </div>
-          </template>
-          
-          <!-- 筛选条件 -->
-          <div class="filter-bar">
-            <el-date-picker v-model="dateRange" type="daterange" range-separator="至"
-                            start-placeholder="开始日期" end-placeholder="结束日期" 
-                            value-format="YYYY-MM-DD" @change="loadRecords" />
-            <el-select v-model="prizeTypeFilter" placeholder="奖品类型" clearable @change="loadRecords" style="width: 120px; margin-left: 10px;">
-              <el-option label="全部" value="" />
-              <el-option label="积分" value="POINTS" />
-              <el-option label="优惠券" value="COUPON" />
-              <el-option label="实物" value="GIFT" />
-              <el-option label="谢谢参与" value="THANKS" />
-            </el-select>
+        <el-card class="admin-table-card" shadow="hover">
+          <!-- 搜索区域 -->
+          <div class="search-section">
+            <el-row :gutter="16">
+              <el-col :span="5">
+                <el-select v-model="activityFilter" placeholder="选择活动" clearable @change="loadRecords" style="width: 100%;">
+                  <el-option label="全部活动" value="" />
+                  <el-option v-for="act in activities" :key="act.id" :label="act.name" :value="act.id" />
+                </el-select>
+              </el-col>
+              <el-col :span="8">
+                <el-date-picker v-model="dateRange" type="daterange" range-separator="至"
+                                start-placeholder="开始日期" end-placeholder="结束日期" 
+                                value-format="YYYY-MM-DD" @change="loadRecords" style="width: 100%;" />
+              </el-col>
+              <el-col :span="4">
+                <el-select v-model="prizeTypeFilter" placeholder="奖品类型" clearable @change="loadRecords" style="width: 100%;">
+                  <el-option label="全部类型" value="" />
+                  <el-option label="积分" value="POINTS" />
+                  <el-option label="优惠券" value="COUPON" />
+                  <el-option label="实物" value="GIFT" />
+                  <el-option label="谢谢参与" value="THANKS" />
+                </el-select>
+              </el-col>
+              <el-col :span="7">
+                <el-button type="primary" @click="loadRecords" :icon="Search">搜索</el-button>
+                <el-button @click="resetFilters" :icon="Refresh">重置</el-button>
+                <el-button type="success" @click="exportRecords" :icon="Download">导出</el-button>
+              </el-col>
+            </el-row>
           </div>
 
-          <el-table :data="records" stripe v-loading="recordsLoading">
+          <el-table :data="records" stripe border v-loading="recordsLoading">
             <el-table-column prop="id" label="ID" width="80" />
+            <el-table-column prop="lotteryName" label="活动" width="120" />
             <el-table-column prop="userId" label="用户ID" width="100" />
             <el-table-column prop="prizeName" label="奖品" min-width="120">
               <template #default="{ row }">
@@ -187,12 +176,6 @@
                 <el-tag :type="prizeTypeMap[row.prizeType]?.color || 'info'" size="small">
                   {{ prizeTypeMap[row.prizeType]?.label || '未中奖' }}
                 </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="verifyCode" label="核销码" width="120" align="center">
-              <template #default="{ row }">
-                <span v-if="row.prizeType === 'GIFT' && row.verifyCode">{{ row.verifyCode }}</span>
-                <span v-else>-</span>
               </template>
             </el-table-column>
             <el-table-column prop="costPoints" label="消耗积分" width="100" align="center" />
@@ -211,16 +194,12 @@
                 {{ formatDateTime(row.createdAt) }}
               </template>
             </el-table-column>
-            <el-table-column prop="verifyTime" label="核销时间" width="160">
-              <template #default="{ row }">
-                <span v-if="row.prizeType === 'GIFT' && row.verifyTime">{{ formatDateTime(row.verifyTime) }}</span>
-                <span v-else>-</span>
-              </template>
-            </el-table-column>
           </el-table>
 
-          <el-pagination v-model:current-page="recordsPage" v-model:page-size="recordsSize"
+          <el-pagination :current-page="recordsPage" :page-size="recordsSize"
                          :total="recordsTotal" layout="total, prev, pager, next"
+                         @update:current-page="recordsPage = $event"
+                         @update:page-size="recordsSize = $event"
                          @current-change="loadRecords" style="margin-top: 20px; justify-content: flex-end;" />
         </el-card>
       </el-tab-pane>
@@ -232,7 +211,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { TrophyBase, Present, Coin, User, Edit, Plus, Download } from '@element-plus/icons-vue'
+import { TrophyBase, Present, Coin, User, Plus, Download, Search, Refresh } from '@element-plus/icons-vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/utils/request'
 
@@ -240,9 +219,9 @@ const router = useRouter()
 const route = useRoute()
 
 // 数据
-const activeTab = ref(route.query.tab || 'config')
-const config = ref(null)
-const prizes = ref([])
+const activeTab = ref(route.query.tab || 'activities')
+const activities = ref([])
+const activitiesLoading = ref(false)
 const records = ref([])
 const stats = reactive({
   totalDraws: 0,
@@ -266,6 +245,7 @@ const recordsSize = ref(20)
 const recordsTotal = ref(0)
 const dateRange = ref([])
 const prizeTypeFilter = ref('')
+const activityFilter = ref('')
 
 
 // Tab切换处理
@@ -277,26 +257,29 @@ function handleTabChange(tabName) {
 
 // 加载数据
 onMounted(() => {
-  loadConfig()
-  loadPrizes()
+  loadActivities()
   loadStats()
 })
 
-async function loadConfig() {
+// 加载活动列表
+async function loadActivities() {
+  activitiesLoading.value = true
   try {
-    const res = await request.get('/api/lottery/admin/config')
-    config.value = res
+    const res = await request.get('/api/lottery/admin/activities')
+    activities.value = res || []
   } catch (e) {
-    console.error('加载配置失败:', e)
-  }
-}
-
-async function loadPrizes() {
-  try {
-    const res = await request.get('/api/lottery/admin/prizes')
-    prizes.value = res || []
-  } catch (e) {
-    console.error('加载奖品失败:', e)
+    console.error('加载活动列表失败:', e)
+    // 兼容旧API，尝试加载单个活动
+    try {
+      const config = await request.get('/api/lottery/admin/config')
+      if (config) {
+        activities.value = [config]
+      }
+    } catch (e2) {
+      console.error('加载配置失败:', e2)
+    }
+  } finally {
+    activitiesLoading.value = false
   }
 }
 
@@ -316,6 +299,9 @@ async function loadRecords() {
       page: recordsPage.value,
       size: recordsSize.value
     }
+    if (activityFilter.value) {
+      params.lotteryId = activityFilter.value
+    }
     if (dateRange.value?.length === 2) {
       params.startDate = dateRange.value[0]
       params.endDate = dateRange.value[1]
@@ -333,134 +319,149 @@ async function loadRecords() {
   }
 }
 
-function editConfig() {
-  // 跳转到活动配置详情页
+// 重置筛选条件
+function resetFilters() {
+  activityFilter.value = ''
+  dateRange.value = []
+  prizeTypeFilter.value = ''
+  recordsPage.value = 1
+  loadRecords()
+}
+
+// 创建活动
+function createActivity() {
   router.push('/marketing/lottery/config')
 }
 
-function addPrize() {
-  // 跳转到添加奖品页面
-  router.push('/marketing/lottery/prize/add')
+// 编辑活动
+function editActivity(row) {
+  router.push(`/marketing/lottery/config?id=${row.id}`)
 }
 
-function editPrize(row) {
-  // 跳转到编辑奖品页面
-  router.push(`/marketing/lottery/prize/${row.id}`)
-}
-
-async function deletePrize(row) {
+// 启用活动
+async function enableActivity(row) {
   try {
-    await ElMessageBox.confirm('确定删除该奖品吗？', '提示', { type: 'warning' })
-    await request.delete(`/api/lottery/admin/prizes/${row.id}`)
-    ElMessage.success('删除成功')
-    loadPrizes()
+    await ElMessageBox.confirm(
+      `确定启用"${row.name}"吗？启用后将成为小程序显示的当前活动，其他活动将自动停用。`,
+      '启用活动',
+      { type: 'warning' }
+    )
+    await request.put(`/api/lottery/admin/activities/${row.id}/enable`)
+    ElMessage.success('活动已启用')
+    loadActivities()
   } catch (e) {
     if (e !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error('启用失败: ' + (e.message || e))
     }
   }
 }
 
-async function togglePrizeStatus(row) {
+// 停用活动
+async function disableActivity(row) {
   try {
-    await request.put(`/api/lottery/admin/prizes/${row.id}`, { status: row.status })
-    ElMessage.success('状态更新成功')
+    await ElMessageBox.confirm(
+      `确定停用"${row.name}"吗？停用后小程序将没有可用的抽奖活动。`,
+      '停用活动',
+      { type: 'warning' }
+    )
+    await request.put(`/api/lottery/admin/activities/${row.id}/disable`)
+    ElMessage.success('活动已停用')
+    loadActivities()
   } catch (e) {
-    ElMessage.error('状态更新失败')
-    row.status = row.status === 1 ? 0 : 1
+    if (e !== 'cancel') {
+      ElMessage.error('停用失败: ' + (e.message || e))
+    }
   }
 }
 
-function exportRecords() {
-  ElMessage.info('导出功能开发中')
+// 删除活动
+async function deleteActivity(row) {
+  try {
+    await ElMessageBox.confirm(
+      `确定删除"${row.name}"吗？删除后该活动的所有奖品配置也将被删除，此操作不可恢复。`,
+      '删除活动',
+      { type: 'error' }
+    )
+    await request.delete(`/api/lottery/admin/activities/${row.id}`)
+    ElMessage.success('删除成功')
+    loadActivities()
+  } catch (e) {
+    if (e !== 'cancel') {
+      ElMessage.error('删除失败: ' + (e.message || e))
+    }
+  }
+}
+
+// 管理奖品
+function managePrizes(row) {
+  router.push(`/marketing/lottery/prizes?activityId=${row.id}&name=${encodeURIComponent(row.name)}`)
+}
+
+async function exportRecords() {
+  if (records.value.length === 0) {
+    ElMessage.warning('没有可导出的数据')
+    return
+  }
+  
+  try {
+    // 生成CSV内容
+    const headers = ['ID', '活动', '用户ID', '奖品', '类型', '消耗积分', '状态', '抽奖时间']
+    const rows = records.value.map(r => [
+      r.id,
+      r.lotteryName || '',
+      r.userId,
+      r.prizeName || '谢谢参与',
+      r.prizeType || 'THANKS',
+      r.costPoints || 0,
+      r.status === 1 ? '已兑换' : '待兑换',
+      formatDateTime(r.createdAt)
+    ])
+    
+    // 添加BOM以支持中文
+    let csvContent = '\uFEFF' + headers.join(',') + '\n'
+    rows.forEach(row => {
+      csvContent += row.map(cell => `"${cell}"`).join(',') + '\n'
+    })
+    
+    // 创建下载链接
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `抽奖记录_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    
+    ElMessage.success('导出成功')
+  } catch (e) {
+    ElMessage.error('导出失败: ' + e.message)
+  }
 }
 
 // 格式化时间
 function formatDateTime(dateTime) {
   if (!dateTime) return '-'
-  // 处理ISO格式时间 2026-01-09T16:34:38
   return dateTime.replace('T', ' ').substring(0, 19)
 }
 
 </script>
 
 <style scoped>
-.lottery-management {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 20px;
-}
-
-.page-header .desc {
-  margin: 0;
-  color: #909399;
-  font-size: 14px;
-}
-
-.stats-row {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-}
-
-.stat-content {
+/* 活动名称样式 */
+.activity-name {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16px;
+.current-tag {
+  flex-shrink: 0;
 }
 
-.stat-icon .el-icon {
-  font-size: 28px;
-  color: #fff;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.main-tabs {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.filter-bar {
-  margin-bottom: 20px;
+.free-text {
+  color: #67c23a;
+  font-weight: 500;
 }
 </style>

@@ -39,6 +39,17 @@ public interface ShopCategoryMapper extends BaseMapper<ShopCategory> {
     Integer countShopsByCategoryId(@Param("categoryId") Long categoryId);
 
     /**
+     * 统计多个分类下的店铺总数（用于统计分类及其子分类）
+     */
+    @Select("<script>" +
+            "SELECT COUNT(*) FROM shop WHERE deleted = 0 AND category_id IN " +
+            "<foreach item='id' collection='categoryIds' open='(' separator=',' close=')'>" +
+            "#{id}" +
+            "</foreach>" +
+            "</script>")
+    Integer countShopsByCategoryIds(@Param("categoryIds") List<Long> categoryIds);
+
+    /**
      * 检查分类名称是否存在
      */
     @Select("SELECT COUNT(*) FROM shop_category WHERE name = #{name} AND deleted = 0 AND id != #{excludeId}")

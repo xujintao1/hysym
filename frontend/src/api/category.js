@@ -83,3 +83,14 @@ export function updateCategorySort(data) {
     data
   })
 }
+
+/**
+ * 批量导入分类
+ */
+export function batchImportCategories(data) {
+  return request({
+    url: '/api/category/batch-import',
+    method: 'post',
+    data
+  })
+}

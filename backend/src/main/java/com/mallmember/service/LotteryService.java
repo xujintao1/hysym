@@ -77,6 +77,14 @@ public class LotteryService {
     }
     
     /**
+     * 获取用户总剩余抽奖次数
+     */
+    public int getRemainingTotalTimes(Long userId, Long lotteryId, int totalLimit) {
+        int totalCount = recordMapper.countTotalByUser(userId, lotteryId);
+        return Math.max(0, totalLimit - totalCount);
+    }
+    
+    /**
      * 执行抽奖
      */
     @Transactional(rollbackFor = Exception.class)
@@ -91,29 +99,41 @@ public class LotteryService {
             return result;
         }
         
-        // 2. 检查今日抽奖次数
+        // 2. 检查总抽奖次数限制（每人只能抽奖N次）
+        if (config.getTotalLimit() != null && config.getTotalLimit() > 0) {
+            int totalCount = recordMapper.countTotalByUser(userId, config.getId());
+            if (totalCount >= config.getTotalLimit()) {
+                result.put("success", false);
+                result.put("message", "您已达到本活动抽奖次数上限");
+                return result;
+            }
+        }
+        
+        // 3. 检查今日抽奖次数
         int todayCount = recordMapper.countTodayByUser(userId, config.getId());
-        if (todayCount >= config.getDailyLimit()) {
+        if (config.getDailyLimit() != null && config.getDailyLimit() > 0 && todayCount >= config.getDailyLimit()) {
             result.put("success", false);
             result.put("message", "今日抽奖次数已用完，明天再来吧");
             return result;
         }
         
-        // 3. 检查用户积分
+        // 4. 检查用户积分并扣除（免费抽奖时跳过）
         MemberUser user = userMapper.selectById(userId);
-        if (user == null || user.getPoints() < config.getCostPoints()) {
-            result.put("success", false);
-            result.put("message", "积分不足，需要" + config.getCostPoints() + "积分");
-            return result;
-        }
-        
-        // 4. 扣除积分
-        try {
-            pointsService.deductPoints(userId, config.getCostPoints(), "LOTTERY", "抽奖消耗积分");
-        } catch (Exception e) {
-            result.put("success", false);
-            result.put("message", "积分扣除失败：" + e.getMessage());
-            return result;
+        if (config.getCostPoints() != null && config.getCostPoints() > 0) {
+            if (user == null || user.getPoints() < config.getCostPoints()) {
+                result.put("success", false);
+                result.put("message", "积分不足，需要" + config.getCostPoints() + "积分");
+                return result;
+            }
+            
+            // 扣除积分
+            try {
+                pointsService.deductPoints(userId, config.getCostPoints(), "LOTTERY", "抽奖消耗积分");
+            } catch (Exception e) {
+                result.put("success", false);
+                result.put("message", "积分扣除失败：" + e.getMessage());
+                return result;
+            }
         }
         
         // 5. 获取奖品列表并抽奖

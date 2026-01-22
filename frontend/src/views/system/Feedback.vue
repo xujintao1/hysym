@@ -1,41 +1,69 @@
 ﻿<template>
-  <div class="admin-page-container">
+  <div class="rental-container">
     <!-- 页面标题 -->
-    <div class="admin-page-header">
+    <div class="page-header">
       <h2>意见反馈</h2>
       <p class="header-desc">管理用户反馈，支持查看详情、回复和处理状态更新</p>
     </div>
 
-    <!-- 统计卡片 -->
-    <el-row :gutter="16" class="stats-row">
+    <!-- 核心指标卡片 -->
+    <el-row :gutter="20" class="metrics-row">
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-value">{{ statistics.total || 0 }}</div>
-          <div class="stat-label">总反馈数</div>
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+              <el-icon><ChatDotRound /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">总反馈数</div>
+              <div class="metric-value">{{ statistics.total || 0 }}</div>
+            </div>
+          </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card warning">
-          <div class="stat-value">{{ statistics.pending || 0 }}</div>
-          <div class="stat-label">待处理</div>
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)">
+              <el-icon><Clock /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">待处理</div>
+              <div class="metric-value warning">{{ statistics.pending || 0 }}</div>
+            </div>
+          </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card info">
-          <div class="stat-value">{{ statistics.processing || 0 }}</div>
-          <div class="stat-label">处理中</div>
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)">
+              <el-icon><Loading /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">处理中</div>
+              <div class="metric-value info">{{ statistics.processing || 0 }}</div>
+            </div>
+          </div>
         </el-card>
       </el-col>
       <el-col :span="6">
-        <el-card shadow="hover" class="stat-card success">
-          <div class="stat-value">{{ statistics.replied || 0 }}</div>
-          <div class="stat-label">已回复</div>
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%)">
+              <el-icon><CircleCheck /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">已回复</div>
+              <div class="metric-value success">{{ statistics.replied || 0 }}</div>
+            </div>
+          </div>
         </el-card>
       </el-col>
     </el-row>
 
     <!-- 筛选区域 -->
-    <el-card class="filter-card">
+    <el-card class="filter-card" shadow="hover">
       <el-form :inline="true" :model="queryParams">
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" placeholder="全部状态" clearable>
@@ -83,7 +111,11 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="提交时间" width="170" />
+        <el-table-column prop="createTime" label="提交时间" width="170">
+          <template #default="{ row }">
+            {{ formatDateTime(row.createTime) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="180" fixed="right" >
           <template #default="{ row }">
             <el-button type="primary" size="small" link @click="viewDetail(row)">查看</el-button>
@@ -163,7 +195,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ChatDotRound } from '@element-plus/icons-vue'
+import { ChatDotRound, Clock, Loading, CircleCheck } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 
 const router = useRouter()
@@ -295,6 +327,12 @@ const getTypeTagType = (type) => {
   return map[type] || 'info'
 }
 
+// 时间格式化
+const formatDateTime = (dateStr) => {
+  if (!dateStr) return '-'
+  return dateStr.replace('T', ' ').substring(0, 19)
+}
+
 const getStatusText = (status) => {
   const map = { 0: '待处理', 1: '处理中', 2: '已回复', 3: '已关闭' }
   return map[status] || '未知'
@@ -312,79 +350,109 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.feedback-management {
+.rental-container {
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
-  min-height: calc(100vh - 60px);
+  background: #f5f7fa;
+  min-height: calc(100vh - 120px);
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   padding: 20px;
-  background: #fff;
+  background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.page-title {
+.page-header h2 {
   margin: 0 0 8px 0;
   font-size: 24px;
+  color: #2c3e50;
   font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
-.title-icon {
-  font-size: 26px;
-  color: #409eff;
-}
-
-.page-description {
+.header-desc {
   margin: 0;
   font-size: 14px;
-  color: #909399;
+  color: #6c757d;
 }
 
-.stats-row {
+/* 指标卡片 */
+.metrics-row {
   margin-bottom: 20px;
 }
 
-.stat-card {
-  text-align: center;
-  padding: 20px;
+.metric-card {
+  border-radius: 12px;
+  transition: all 0.3s;
+  border: none;
 }
 
-.stat-card .stat-value {
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.metric-content {
+  display: flex;
+  gap: 16px;
+}
+
+.metric-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metric-icon .el-icon {
   font-size: 32px;
-  font-weight: 700;
-  color: #303133;
+  color: white;
 }
 
-.stat-card .stat-label {
+.metric-info {
+  flex: 1;
+}
+
+.metric-label {
   font-size: 14px;
-  color: #909399;
-  margin-top: 8px;
+  color: #6c757d;
+  margin-bottom: 8px;
 }
 
-.stat-card.warning .stat-value { color: #E6A23C; }
-.stat-card.info .stat-value { color: #409EFF; }
-.stat-card.success .stat-value { color: #67C23A; }
+.metric-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+}
 
+.metric-value.success { color: #67c23a; }
+.metric-value.info { color: #409eff; }
+.metric-value.warning { color: #e6a23c; }
+
+/* 筛选卡片 */
 .filter-card {
   margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
 }
 
+/* 表格卡片 */
 .table-card {
   margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
 }
 
 .pagination {
   margin-top: 20px;
+  display: flex;
   justify-content: flex-end;
 }
 

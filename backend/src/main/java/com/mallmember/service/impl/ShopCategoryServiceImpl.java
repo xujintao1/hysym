@@ -109,11 +109,11 @@ public class ShopCategoryServiceImpl extends ServiceImpl<ShopCategoryMapper, Sho
         // 获取顶级分类
         List<ShopCategory> roots = parentMap.getOrDefault(0L, new ArrayList<>());
         
-        // 递归设置子分类
+        // 递归设置子分类并统计店铺数量
         for (ShopCategory root : roots) {
             setChildren(root, parentMap);
-            // 统计店铺数量
-            root.setShopCount(baseMapper.countShopsByCategoryId(root.getId()));
+            // 统计当前分类及所有子分类下的店铺数量
+            root.setShopCount(countShopsIncludingChildren(root));
         }
         
         return roots;
@@ -128,8 +128,36 @@ public class ShopCategoryServiceImpl extends ServiceImpl<ShopCategoryMapper, Sho
         
         for (ShopCategory child : children) {
             setChildren(child, parentMap);
-            // 统计店铺数量
-            child.setShopCount(baseMapper.countShopsByCategoryId(child.getId()));
+            // 统计当前分类及所有子分类下的店铺数量
+            child.setShopCount(countShopsIncludingChildren(child));
+        }
+    }
+    
+    /**
+     * 统计分类及其所有子分类下的店铺总数
+     */
+    private int countShopsIncludingChildren(ShopCategory category) {
+        List<Long> allIds = new ArrayList<>();
+        allIds.add(category.getId());
+        collectAllChildIds(category, allIds);
+        
+        if (allIds.isEmpty()) {
+            return 0;
+        }
+        Integer count = baseMapper.countShopsByCategoryIds(allIds);
+        return count != null ? count : 0;
+    }
+    
+    /**
+     * 递归收集所有子分类ID（从已构建的树结构中）
+     */
+    private void collectAllChildIds(ShopCategory parent, List<Long> ids) {
+        List<ShopCategory> children = parent.getChildren();
+        if (children != null && !children.isEmpty()) {
+            for (ShopCategory child : children) {
+                ids.add(child.getId());
+                collectAllChildIds(child, ids);
+            }
         }
     }
 

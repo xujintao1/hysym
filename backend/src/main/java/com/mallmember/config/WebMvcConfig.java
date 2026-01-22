@@ -105,15 +105,27 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/api/category-day/**",
                         "/api/coupon/center/**",  // 领券中心公开接口
                         "/api/coupon/shop/**",    // 店铺优惠券公开接口
-                        // 公告（小程序端公开访问）
-                        "/api/announcement/list",
-                        // 注意：detail接口不能放在排除列表，否则无法获取userId标记已读
-                        // 活动二维码（公开访问）
-                        "/api/activity/*/qrcode",
+                        // 公告（小程序端公开访问，无需登录）
+                        "/api/announcement/**",  // 公告列表和详情都公开
+                        // 招聘信息（小程序端公开访问，无需登录）
+                        "/api/recruitment",     // 招聘列表
+                        "/api/recruitment/*",   // 招聘详情
+                        // 招商合作（小程序端公开访问，无需登录）
+                        "/api/rental/**",       // 招商合作列表和详情
+                        // 活动（小程序端公开访问，报名操作除外）
+                        "/api/activity/list",   // 活动列表
+                        "/api/activity/*",      // 活动详情（但不包括signup等操作）
+                        "/api/activity/*/qrcode", // 活动二维码
+                        // 积分商城（小程序端公开访问，兑换操作除外）
+                        "/api/points-mall/products",      // 商品列表
+                        "/api/points-mall/products/*",    // 商品详情
                         // 系统配置（小程序端公开访问）
                         "/api/config/customer-service",
                         "/api/config/points-rule",
                         "/api/config/faq",
+                        // 积分规则（支付即积分页面公开访问）
+                        "/api/points/rules",
+                        "/api/points/rules/**",
                         // 系统图标配置（小程序端公开访问）
                         "/api/system/icons/**",
                         // 停车场管理（后台管理系统需要访问）

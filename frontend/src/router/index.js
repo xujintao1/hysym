@@ -444,6 +444,12 @@ const routes = [
         component: () => import('@/views/marketing/LotteryPrize.vue'),
         meta: { title: '编辑奖品', hidden: true }
       },
+      {
+        path: 'lottery/prizes',
+        name: 'LotteryPrizes',
+        component: () => import('@/views/marketing/LotteryPrizes.vue'),
+        meta: { title: '奖品管理', hidden: true }
+      },
       // 以下路由已隐藏 - 2024-12-08
       // {
       //   path: 'group-buying',

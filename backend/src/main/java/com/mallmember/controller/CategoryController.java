@@ -151,4 +151,58 @@ public class CategoryController {
         Map<String, Object> result = categoryService.checkBeforeDelete(id);
         return Result.success(result);
     }
+
+    @Operation(summary = "批量导入分类", description = "批量导入商品分类数据")
+    @PostMapping("/batch-import")
+    public Result<Map<String, Object>> batchImport(@RequestBody List<Category> categories) {
+        if (categories == null || categories.isEmpty()) {
+            return Result.error("导入数据不能为空");
+        }
+        
+        int successCount = 0;
+        int failCount = 0;
+        java.util.List<String> errors = new java.util.ArrayList<>();
+        
+        for (int i = 0; i < categories.size(); i++) {
+            Category category = categories.get(i);
+            try {
+                // 验证必填字段
+                if (category.getName() == null || category.getName().trim().isEmpty()) {
+                    errors.add("第" + (i + 1) + "行：分类名称不能为空");
+                    failCount++;
+                    continue;
+                }
+                
+                // 设置默认值
+                if (category.getSortOrder() == null) {
+                    category.setSortOrder(0);
+                }
+                if (category.getStatus() == null) {
+                    category.setStatus(1);
+                }
+                if (category.getParentId() == null) {
+                    category.setParentId(0L);
+                }
+                
+                boolean success = categoryService.save(category);
+                if (success) {
+                    successCount++;
+                } else {
+                    errors.add("第" + (i + 1) + "行：" + category.getName() + " 导入失败");
+                    failCount++;
+                }
+            } catch (Exception e) {
+                errors.add("第" + (i + 1) + "行：" + e.getMessage());
+                failCount++;
+            }
+        }
+        
+        Map<String, Object> result = new java.util.HashMap<>();
+        result.put("successCount", successCount);
+        result.put("failCount", failCount);
+        result.put("errors", errors);
+        result.put("total", categories.size());
+        
+        return Result.success(result);
+    }
 }

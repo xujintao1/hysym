@@ -289,6 +289,42 @@ public class AnnouncementController {
         return Result.success(announcement.getIsTop() == 1 ? "已置顶" : "已取消置顶");
     }
 
+    @Operation(summary = "获取公告统计数据（管理端）")
+    @GetMapping("/admin/statistics")
+    public Result<Map<String, Object>> getStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        
+        // 总数
+        LambdaQueryWrapper<Announcement> totalWrapper = new LambdaQueryWrapper<>();
+        totalWrapper.eq(Announcement::getDeleted, 0);
+        Long total = announcementMapper.selectCount(totalWrapper);
+        
+        // 已上架
+        LambdaQueryWrapper<Announcement> onlineWrapper = new LambdaQueryWrapper<>();
+        onlineWrapper.eq(Announcement::getDeleted, 0).eq(Announcement::getStatus, 1);
+        Long online = announcementMapper.selectCount(onlineWrapper);
+        
+        // 已下架
+        LambdaQueryWrapper<Announcement> offlineWrapper = new LambdaQueryWrapper<>();
+        offlineWrapper.eq(Announcement::getDeleted, 0).eq(Announcement::getStatus, 0);
+        Long offline = announcementMapper.selectCount(offlineWrapper);
+        
+        // 总浏览量
+        LambdaQueryWrapper<Announcement> viewWrapper = new LambdaQueryWrapper<>();
+        viewWrapper.eq(Announcement::getDeleted, 0);
+        List<Announcement> allAnnouncements = announcementMapper.selectList(viewWrapper);
+        Long totalViews = allAnnouncements.stream()
+            .mapToLong(a -> a.getViewCount() != null ? a.getViewCount() : 0)
+            .sum();
+        
+        stats.put("total", total);
+        stats.put("online", online);
+        stats.put("offline", offline);
+        stats.put("views", totalViews);
+        
+        return Result.success(stats);
+    }
+
     @Operation(summary = "获取公告阅读统计（管理端）")
     @GetMapping("/admin/{id}/read-stats")
     public Result<Map<String, Object>> getReadStats(@PathVariable Long id) {

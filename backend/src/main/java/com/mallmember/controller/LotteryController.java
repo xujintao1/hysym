@@ -4,7 +4,6 @@ import com.mallmember.common.Result;
 import com.mallmember.context.UserContext;
 import com.mallmember.entity.LotteryConfig;
 import com.mallmember.entity.LotteryPrize;
-import com.mallmember.entity.LotteryRecord;
 import com.mallmember.service.LotteryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,13 +42,28 @@ public class LotteryController {
         }
         
         List<LotteryPrize> prizes = lotteryService.getPrizeList(config.getId());
-        int remainingTimes = lotteryService.getRemainingTimes(userId, config.getId(), config.getDailyLimit());
+        
+        // 计算剩余次数（优先使用总次数限制）
+        int remainingTimes;
+        Integer totalLimit = config.getTotalLimit();
+        Integer dailyLimit = config.getDailyLimit();
+        
+        if (totalLimit != null && totalLimit > 0) {
+            // 有总次数限制时，返回总剩余次数
+            remainingTimes = lotteryService.getRemainingTotalTimes(userId, config.getId(), totalLimit);
+        } else if (dailyLimit != null && dailyLimit > 0) {
+            // 只有每日限制时，返回今日剩余次数
+            remainingTimes = lotteryService.getRemainingTimes(userId, config.getId(), dailyLimit);
+        } else {
+            remainingTimes = 999; // 无限制
+        }
         
         Map<String, Object> data = new HashMap<>();
         data.put("config", config);
         data.put("prizes", prizes);
         data.put("remainingTimes", remainingTimes);
-        data.put("dailyLimit", config.getDailyLimit());
+        data.put("dailyLimit", dailyLimit != null ? dailyLimit : 0);
+        data.put("totalLimit", totalLimit != null ? totalLimit : 0);
         data.put("costPoints", config.getCostPoints());
         
         return Result.success(data);

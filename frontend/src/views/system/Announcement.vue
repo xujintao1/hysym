@@ -1,13 +1,69 @@
 ﻿<template>
-  <div class="admin-page-container">
+  <div class="rental-container">
     <!-- 页面标题 -->
-    <div class="admin-page-header">
+    <div class="page-header">
       <h2>公告管理</h2>
       <p class="header-desc">管理系统公告、活动公告和通知，支持发布、编辑、置顶和上下架</p>
     </div>
 
+    <!-- 核心指标卡片 -->
+    <el-row :gutter="20" class="metrics-row">
+      <el-col :span="6">
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+              <el-icon><Bell /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">总公告数</div>
+              <div class="metric-value">{{ statistics.total || 0 }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%)">
+              <el-icon><CircleCheck /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">已上架</div>
+              <div class="metric-value success">{{ statistics.online || 0 }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)">
+              <el-icon><CircleClose /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">已下架</div>
+              <div class="metric-value info">{{ statistics.offline || 0 }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card class="metric-card" shadow="hover">
+          <div class="metric-content">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)">
+              <el-icon><View /></el-icon>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">总浏览量</div>
+              <div class="metric-value warning">{{ statistics.views || 0 }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
     <!-- 操作栏 -->
-    <el-card class="admin-filter-card" shadow="hover">
+    <el-card class="filter-card" shadow="hover">
       <el-form :inline="true" :model="queryParams">
         <el-form-item label="目标用户">
           <el-select v-model="queryParams.targetType" placeholder="全部" clearable>
@@ -158,7 +214,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Bell } from '@element-plus/icons-vue'
+import { Bell, CircleCheck, CircleClose, View } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 
 const router = useRouter()
@@ -196,6 +252,26 @@ const rules = {
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   category: [{ required: true, message: '请选择分类', trigger: 'change' }],
   content: [{ required: true, message: '请输入内容', trigger: 'blur' }]
+}
+
+// 统计数据
+const statistics = ref({
+  total: 0,
+  online: 0,
+  offline: 0,
+  views: 0
+})
+
+// 加载统计数据
+const loadStatistics = async () => {
+  try {
+    const res = await request.get('/api/announcement/admin/statistics')
+    if (res) {
+      statistics.value = res
+    }
+  } catch (error) {
+    console.error('加载统计数据失败:', error)
+  }
 }
 
 // 加载列表
@@ -278,6 +354,7 @@ const toggleStatus = async (row) => {
     const res = await request.put(`/api/announcement/${row.id}/status`)
     ElMessage.success(res || '操作成功')
     loadAnnouncements()
+    loadStatistics()
   } catch (error) {
     // 错误已被拦截器处理
   }
@@ -296,6 +373,7 @@ const deleteAnnouncement = (row) => {
       console.log('=== 删除响应 ===', res)
       ElMessage.success('删除成功')
       loadAnnouncements()
+      loadStatistics()
     } catch (error) {
       console.error('=== 删除失败 ===', error)
     }
@@ -327,58 +405,114 @@ const getTargetTypeTagType = (targetType) => {
 
 onMounted(() => {
   loadAnnouncements()
+  loadStatistics()
 })
 </script>
 
 <style scoped>
-.announcement-management {
+.rental-container {
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
-  min-height: calc(100vh - 60px);
+  background: #f5f7fa;
+  min-height: calc(100vh - 120px);
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   padding: 20px;
-  background: #fff;
+  background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.page-title {
+.page-header h2 {
   margin: 0 0 8px 0;
   font-size: 24px;
+  color: #2c3e50;
   font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
-.title-icon {
-  font-size: 26px;
-  color: #409eff;
-}
-
-.page-description {
+.header-desc {
   margin: 0;
   font-size: 14px;
-  color: #909399;
+  color: #6c757d;
 }
 
+/* 指标卡片 */
+.metrics-row {
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  border-radius: 12px;
+  transition: all 0.3s;
+  border: none;
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.metric-content {
+  display: flex;
+  gap: 16px;
+}
+
+.metric-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metric-icon .el-icon {
+  font-size: 32px;
+  color: white;
+}
+
+.metric-info {
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.metric-value.success { color: #67c23a; }
+.metric-value.info { color: #909399; }
+.metric-value.warning { color: #e6a23c; }
+
+/* 筛选卡片 */
 .filter-card {
   margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
 }
 
+/* 表格卡片 */
 .table-card {
   margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
 }
 
 .pagination {
   margin-top: 20px;
+  display: flex;
   justify-content: flex-end;
 }
 </style>
